@@ -93,6 +93,13 @@ def build_activity(path)
   activity["activity_path"] = path.relative_path_from(ROOT).to_s if metadata["status"] == "active"
   parameters = metadata["activity_url_parameters"].to_s.strip
   activity["activity_url_parameters"] = parameters unless parameters.empty?
+  if metadata.key?("supported_url_parameters")
+    supported = metadata["supported_url_parameters"]
+    unless supported.is_a?(Hash) && !supported.empty? && supported.all? { |name, spec| !name.strip.empty? && spec.is_a?(Hash) }
+      raise "#{path.relative_path_from(ROOT)}: supported_url_parameters must map parameter names to specification objects"
+    end
+    activity["supported_url_parameters"] = supported
+  end
   [order, activity, path]
 rescue ArgumentError, TypeError
   raise "#{path.relative_path_from(ROOT)}: order must be an integer"

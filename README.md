@@ -106,6 +106,12 @@ A shared activity appears in every listed subject filter without duplicate recor
 Optional `activity_url_parameters` provides an example query string without a leading
 `?`, such as `"angle_one=75"`. The catalog copies it alongside `activity_path`.
 
+Optional `supported_url_parameters` maps each supported query parameter name to a
+specification object. Describe its `type`, `default` or conditional defaults,
+allowed `values`, numeric bounds, aliases, and behavior as appropriate. The
+catalog preserves this object alongside the example `activity_url_parameters`.
+See Number Garden for a complete example.
+
 Recommended activity types are `exploration`, `guided-practice`,
 `exam-practice`, `simulation`, `game`, `challenge`, `assessment`, and
 `demonstration`.

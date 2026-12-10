@@ -14,7 +14,175 @@
   "description": "Build and run block-based recipes to explore multiples, factors, LCM, and HCF using lists, division ladders, prime factorisation, and other methods.",
   "activityType": "guided-practice",
   "status": "active",
-  "activity_url_parameters": "mode=lcm-multiples&numbers=4,6&end=12"
+  "activity_url_parameters": "mode=lcm-multiples&numbers=4,6&end=12",
+  "supported_url_parameters": {
+    "mode": {
+      "type": "string",
+      "default": "multiples",
+      "values": [
+        "multiples",
+        "factors",
+        "lcm-multiples",
+        "hcf-factors",
+        "lcm-division",
+        "hcf-division",
+        "lcm-prime-factor",
+        "hcf-prime-factor",
+        "lcm-factor-tree",
+        "hcf-factor-tree",
+        "lcm-euclidean",
+        "hcf-euclidean",
+        "lcm-subtraction",
+        "hcf-subtraction",
+        "lcm-binary",
+        "hcf-binary",
+        "hcf-lcm-relationship",
+        "lcm-coprime",
+        "lcm-incremental",
+        "lcm-pairwise",
+        "lcm-brute-force"
+      ],
+      "groups": {
+        "Lists": [
+          "multiples",
+          "factors",
+          "lcm-multiples",
+          "hcf-factors"
+        ],
+        "Common division ladder": [
+          "lcm-division",
+          "hcf-division"
+        ],
+        "Prime factorisation": [
+          "lcm-prime-factor",
+          "hcf-prime-factor"
+        ],
+        "Prime factor trees": [
+          "lcm-factor-tree",
+          "hcf-factor-tree"
+        ],
+        "Euclidean remainders": [
+          "lcm-euclidean",
+          "hcf-euclidean"
+        ],
+        "Repeated subtraction": [
+          "lcm-subtraction",
+          "hcf-subtraction"
+        ],
+        "Binary GCD": [
+          "lcm-binary",
+          "hcf-binary"
+        ],
+        "Product relationship": [
+          "hcf-lcm-relationship"
+        ],
+        "Other LCM methods": [
+          "lcm-coprime",
+          "lcm-incremental",
+          "lcm-pairwise",
+          "lcm-brute-force"
+        ]
+      },
+      "aliases": {
+        "gcd": "hcf-factors",
+        "hcf-listing": "hcf-factors",
+        "hcf-set-intersection": "hcf-factors",
+        "lcm-set-multiples": "lcm-multiples",
+        "hcf-euclidean-division": "hcf-euclidean",
+        "lcm-prime-factorisation": "lcm-prime-factor",
+        "hcf-prime-factorisation": "hcf-prime-factor"
+      },
+      "description": "Select the maths lesson."
+    },
+    "level": {
+      "type": "string",
+      "default": "beginner",
+      "values": [
+        "tutorial",
+        "beginner",
+        "easy",
+        "normal",
+        "medium",
+        "hard",
+        "expert",
+        "master",
+        "legendary"
+      ],
+      "description": "Challenge level; values are case-insensitive."
+    },
+    "challengeLevel": {
+      "type": "string",
+      "aliasFor": "level",
+      "description": "Accepted only when level is absent."
+    },
+    "numbers": {
+      "type": "string",
+      "minItems": 1,
+      "maxItems": 4,
+      "itemMinimum": 1,
+      "itemMaximum": 100,
+      "defaultsByMode": {
+        "multiples": "4",
+        "factors": "4",
+        "otherwise": "4,6"
+      },
+      "description": "Comma-separated positive whole numbers. LCM/HCF lessons require at least two numbers."
+    },
+    "end": {
+      "type": "integer",
+      "default": 12,
+      "minimum": 1,
+      "maximum": 100,
+      "visibleForModes": [
+        "multiples",
+        "lcm-multiples"
+      ],
+      "description": "Number of multiples per input number, not the largest output value. numbers=4&end=6 yields 4, 8, 12, 16, 20, 24. Short lists may have no intersection; increase end."
+    },
+    "hideLevel": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide and disable the Challenge level controls. Hidden controls retain their launch URL values when restoring saved work."
+    },
+    "hideMode": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide and disable the Adventure controls. Hidden controls retain their launch URL values when restoring saved work."
+    },
+    "hideInput": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide and disable the numbers and multiples count controls. Hidden controls retain their launch URL values when restoring saved work."
+    },
+    "parentOrigin": {
+      "type": "string",
+      "description": "Optional exact trusted HTTP/HTTPS parent origin without a trailing slash. Restricts parent messaging and enables a readiness notification."
+    }
+  }
 }
 </script>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
