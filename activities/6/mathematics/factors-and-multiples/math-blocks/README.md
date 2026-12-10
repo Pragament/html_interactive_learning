@@ -1,15 +1,15 @@
 # Number Garden — Class 4 Blockly maths
 
-A standalone HTML/CSS/JavaScript app. Serve this repository over HTTP and open `math-blocks/index.html`. No build step is required. Blockly 12.3.1 and its control icons load from the same versioned jsDelivr package (the workspace explicitly sets its `media` URL); fonts load from Google Fonts with system fallbacks. An internet connection is required for Blockly. The app displays a load error if the library is unavailable.
+A standalone HTML/CSS/JavaScript app. Serve this repository over HTTP and open `activities/6/mathematics/factors-and-multiples/math-blocks/index.html`. No build step is required. Blockly 12.3.1, the lesson logic, and CSS are embedded in `index.html`. Control icons load from the matching versioned jsDelivr package; fonts load from Google Fonts with system fallbacks. The separate CSS/JavaScript files are editable sources; keep their embedded copies in `index.html` in sync when changing them.
 
 For iframe setup, challenge levels, hidden controls, and quiz messaging, see [EMBED.md](EMBED.md).
 
 ## URL parameters
 
 ```text
-math-blocks/index.html?mode=multiples&numbers=4&end=6
-math-blocks/index.html?mode=lcm-multiples&numbers=4,6&end=12
-math-blocks/index.html?mode=hcf-prime-factor&numbers=12,18,24
+activities/6/mathematics/factors-and-multiples/math-blocks/index.html?mode=multiples&numbers=4&end=6
+activities/6/mathematics/factors-and-multiples/math-blocks/index.html?mode=lcm-multiples&numbers=4,6&end=12
+activities/6/mathematics/factors-and-multiples/math-blocks/index.html?mode=hcf-prime-factor&numbers=12,18,24
 ```
 
 - `mode`: one of the modes below. Default: `multiples`.
@@ -84,12 +84,12 @@ The exact parent-side message wiring is in that file. Existing quiz consumers ca
 ## Verification
 
 ```sh
-node --test math-blocks/math.test.cjs
-node --check math-blocks/app.js
+node --test activities/6/mathematics/factors-and-multiples/math-blocks/math.test.cjs
+node --check activities/6/mathematics/factors-and-multiples/math-blocks/app.js
 python3 -m http.server 8765
 ```
 
-Then open `http://localhost:8765/math-blocks/parent-demo.html`.
+Then open `http://localhost:8765/activities/6/mathematics/factors-and-multiples/math-blocks/parent-demo.html`.
 
 The pure maths tests check every method against independently reduced GCD/LCM results, list contents, malformed configuration, incomplete/nested/disconnected recipes, insufficient listing ranges, and search budget limits. In the browser, also check dragging and snapping blocks, hints, worked examples, changing challenges, mobile layout, and saving/restoring through the parent demo.
 

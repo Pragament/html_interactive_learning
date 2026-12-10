@@ -1,6 +1,6 @@
 # Embed Number Garden in a quiz
 
-Number Garden is a standalone Blockly maths app in `math-blocks/index.html`. Serve it over HTTP/HTTPS. Blockly and its matching media assets load from a version-pinned CDN; an internet connection is required.
+Number Garden is a standalone Blockly maths app in `activities/6/mathematics/factors-and-multiples/math-blocks/index.html`. Serve it over HTTP/HTTPS. Blockly is embedded in the activity HTML; its matching control icons load from a version-pinned CDN.
 
 ## Embed URL
 
@@ -8,7 +8,7 @@ Number Garden is a standalone Blockly maths app in `math-blocks/index.html`. Ser
 <iframe
   id="math-ide"
   title="Maths blocks challenge"
-  src="https://your-app.example/math-blocks/index.html?mode=lcm-multiples&amp;numbers=4,6&amp;end=12&amp;level=hard&amp;hideLevel=true&amp;hideMode=true&amp;hideInput=true&amp;parentOrigin=https%3A%2F%2Fquiz.example.com"
+  src="https://your-app.example/activities/6/mathematics/factors-and-multiples/math-blocks/index.html?mode=lcm-multiples&amp;numbers=4,6&amp;end=12&amp;level=hard&amp;hideLevel=true&amp;hideMode=true&amp;hideInput=true&amp;parentOrigin=https%3A%2F%2Fquiz.example.com"
   style="width:100%;height:1000px;border:0"
 ></iframe>
 ```
@@ -94,19 +94,19 @@ Independently grade in the quiz parent if trusted scores are required: students 
 [`parent-demo.html`](parent-demo.html) implements initialization, requests, timeouts, response matching, reload/restore, and invalid-init retry. Pass `level`, `hideLevel`, `hideMode`, and `hideInput` on its own URL to forward them to the embedded app:
 
 ```text
-http://localhost:8765/math-blocks/parent-demo.html?level=hard&hideLevel=true&hideMode=true&hideInput=true
+http://localhost:8765/activities/6/mathematics/factors-and-multiples/math-blocks/parent-demo.html?level=hard&hideLevel=true&hideMode=true&hideInput=true
 ```
 
 Standalone examples:
 
 ```text
-math-blocks/index.html?mode=multiples&numbers=4&end=6&level=tutorial
-math-blocks/index.html?mode=lcm-division&numbers=4,6&level=easy
-math-blocks/index.html?mode=hcf-prime-factor&numbers=12,18&level=master&hideLevel=true
-math-blocks/index.html?mode=lcm-multiples&numbers=4,6&end=12&level=legendary&hideLevel=true&hideMode=true&hideInput=true
+activities/6/mathematics/factors-and-multiples/math-blocks/index.html?mode=multiples&numbers=4&end=6&level=tutorial
+activities/6/mathematics/factors-and-multiples/math-blocks/index.html?mode=lcm-division&numbers=4,6&level=easy
+activities/6/mathematics/factors-and-multiples/math-blocks/index.html?mode=hcf-prime-factor&numbers=12,18&level=master&hideLevel=true
+activities/6/mathematics/factors-and-multiples/math-blocks/index.html?mode=lcm-multiples&numbers=4,6&end=12&level=legendary&hideLevel=true&hideMode=true&hideInput=true
 ```
 
 ```sh
-node --test math-blocks/math.test.cjs
+node --test activities/6/mathematics/factors-and-multiples/math-blocks/math.test.cjs
 python3 -m http.server 8765
 ```
