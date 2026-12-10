@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz parent • Number Garden demo</title><style>body{margin:0;font:15px system-ui;background:#f4f7ed;color:#223d38}header{padding:14px 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}h1{font-size:18px;margin:0 auto 0 0}button{padding:10px;border:1px solid #abc2a1;border-radius:8px;background:white;color:#24583c;cursor:pointer}iframe{width:100%;height:850px;border:0}details{padding:12px 20px}textarea{width:100%;height:180px}#status{padding:0 20px}code{font-size:12px}</style></head><body>
+<header><h1>Quiz parent integration demo</h1><button id="request">Get student blocks</button><button id="restore">Reload & restore saved blocks</button><button id="malformed">Test invalid initialization</button></header>
+<p id="status" role="status">Loading embedded maths app…</p><details><summary>Saved response (code is the serialised Blockly workspace)</summary><textarea id="saved" readonly aria-label="Saved quiz response"></textarea></details><iframe id="ide" title="Number Garden embedded IDE"></iframe>
+<script>
+const iframe=document.getElementById('ide'),status=document.getElementById('status'),saved=document.getElementById('saved');
+const embedUrl=new URL('./index.html?mode=lcm-multiples&numbers=4,6&end=12',location.href);embedUrl.searchParams.set('parentOrigin',location.origin);
+for(const key of ['level','hideLevel','hideMode','hideInput']){const value=new URLSearchParams(location.search).get(key);if(value!==null)embedUrl.searchParams.set(key,value);}
+const origin=embedUrl.origin;let nextRequestId=0,code='',invalidNext=false;const pending=new Map();
+function send(data){iframe.contentWindow.postMessage(data,origin);}
+iframe.addEventListener('load',()=>{for(const request of pending.values())request.reject(new Error('IDE reloaded'));pending.clear();send({type:'LEVELUP_CODE_INIT',code:invalidNext?'not valid JSON':code,livePreview:false});});
+window.addEventListener('message',event=>{
+  if(event.source!==iframe.contentWindow||event.origin!==origin)return;
+  const data=event.data;
+  if(data?.type==='LEVELUP_CODE_INIT_ACK'){
+    status.textContent=data.ok?'Connected. Build and run blocks, then get student blocks.':'Invalid initialization safely rejected: '+data.error;
+    if(!data.ok&&invalidNext){invalidNext=false;send({type:'LEVELUP_CODE_INIT',code,livePreview:false});}return;
+  }
+  if(data?.type!=='LEVELUP_CODE_RESPONSE'||!Number.isSafeInteger(data.requestId)||typeof data.code!=='string')return;
+  const request=pending.get(data.requestId);if(!request)return;pending.delete(data.requestId);request.resolve(data);
+});
+function requestCode(){const requestId=++nextRequestId;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{pending.delete(requestId);reject(new Error('IDE response timed out'));},5000);pending.set(requestId,{resolve(data){clearTimeout(timer);resolve(data);},reject(error){clearTimeout(timer);reject(error);}});send({type:'LEVELUP_CODE_REQUEST',requestId});});}
+document.getElementById('request').onclick=async()=>{try{const data=await requestCode();code=data.code;saved.value=JSON.stringify(data,null,2);status.textContent=`Received response #${data.requestId}. Blocks ${data.assessment.complete?'complete':'in progress'}. ${data.result?.answer!=null?'Answer: '+data.result.answer:'No numeric answer yet.'}`;}catch(error){status.textContent=error.message;}};
+document.getElementById('restore').onclick=()=>{if(!code){status.textContent='Get student blocks first, so there is a saved workspace to restore.';return;}iframe.src=embedUrl.href;};
+document.getElementById('malformed').onclick=()=>{invalidNext=true;iframe.src=embedUrl.href;};
+iframe.src=embedUrl.href;
+</script></body></html>
