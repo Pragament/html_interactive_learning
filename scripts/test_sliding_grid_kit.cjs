@@ -92,3 +92,46 @@ assert.equal(wholeGrid.all,144);
 assert.equal(wholeGrid.even,108);
 assert.ok(wholeGrid.common>wholeGrid.guideOnly);
 console.log('Passed whole-grid scope with both guides off, parity filtering, and common values beyond the selected guides.');
+const fractionCode=runtime.slice(runtime.indexOf('const fractionBenchmarks='),runtime.indexOf('const tasks='));
+const family=JSON.parse(vm.runInNewContext(fractionCode+`;JSON.stringify({presets:Object.values(fractionBenchmarks),examples:[1,2,3,4].map(k=>fractionEquivalent(3,4,k)),custom:fractionEquivalent(7,5,24),equal:fractionEquivalent(4,4,6)});`));
+assert.deepEqual(family.examples,[{numerator:3,denominator:4},{numerator:6,denominator:8},{numerator:9,denominator:12},{numerator:12,denominator:16}]);
+for(const preset of family.presets)for(let k=1;k<=24;k++){assert.ok(preset.n>=1&&preset.d>=1&&preset.n<=24&&preset.d<=24);assert.equal((preset.n*k)*preset.d,(preset.d*k)*preset.n);}
+assert.deepEqual(family.custom,{numerator:168,denominator:120});
+assert.deepEqual(family.equal,{numerator:24,denominator:24});
+assert.ok(html.includes('data-tab="fraction"'));
+console.log('Passed benchmark families, same-factor equivalence, custom improper and whole fractions, and reference navigation.');
+const pdfCode=runtime.slice(runtime.indexOf('function buildGridPdf('),runtime.indexOf('function downloadGridPdf('));
+const pdfBuilder=vm.runInNewContext(pdfCode+';buildGridPdf');
+for(const coordinate of [false,true]){
+ const headers=coordinate?[-1,0,1]:[1,2,3];
+ const bytes=pdfBuilder({name:'Grid (PDF) \\ test',rows:headers.map(String),cols:headers.map(String),values:headers.map(a=>headers.map(b=>a*b)),row:1,col:1,coordinate,squares:!coordinate,fraction:null,markers:[{row:1,col:1,colors:['red','blue']},{row:20,col:20,colors:['red']}],colors:{red:'#bf3e42',blue:'#326ec4'},result:coordinate?'(x, y) = (0, 0)':'2 x 2 = 4'});
+ const pdf=Buffer.from(bytes).toString('ascii');
+ assert.ok(pdf.startsWith('%PDF-1.4\n')&&pdf.endsWith('%%EOF\n'));
+ const xref=Number(pdf.match(/startxref\n(\d+)/)[1]);assert.equal(pdf.slice(xref,xref+4),'xref');
+ const entries=pdf.slice(xref).split('\n').slice(3,8);
+ entries.forEach((entry,i)=>assert.ok(pdf.slice(Number(entry.slice(0,10))).startsWith(`${i+1} 0 obj`)));
+ const stream=pdf.match(/\/Length (\d+) >>\nstream\n([\s\S]*?)endstream/);assert.equal(Number(stream[1]),stream[2].length);
+ assert.ok(pdf.includes('/MediaBox [0 0 595.28 841.89]'));
+ assert.ok(!pdf.includes('NaN')&&!pdf.includes('undefined'));
+}
+console.log('Passed direct PDF structure, byte offsets, stream lengths, A4 bounds, and table/coordinate export.');
+for(const coordinate of [false,true]){
+ const snapshot={name:'HEADER SENTINEL',rows:['1','2'],cols:['1','2'],values:[[1,2],[2,4]],row:0,col:0,coordinate,squares:false,fraction:null,markers:[],colors:{},result:'RESULT SENTINEL'};
+ const full=Buffer.from(pdfBuilder(snapshot)).toString('ascii');
+ const grid=Buffer.from(pdfBuilder({...snapshot,gridOnly:true})).toString('ascii');
+ assert.ok(full.includes('HEADER SENTINEL')&&full.includes('RESULT SENTINEL')&&full.includes('Marker colors:'));
+ assert.ok(!grid.includes('SLIDE & DISCOVER')&&!grid.includes('HEADER SENTINEL')&&!grid.includes('RESULT SENTINEL')&&!grid.includes('Marker colors:'));
+ assert.ok(grid.includes('(1) Tj')&&grid.includes('(2) Tj'));
+ const xref=Number(grid.match(/startxref\n(\d+)/)[1]);assert.equal(grid.slice(xref,xref+4),'xref');
+}
+console.log('Passed grid-only PDF content omission, retained grid labels, and both coordinate/table export modes.');
+for(const [rowCount,colCount] of [[2,7],[12,12],[24,12]]){
+ const rows=Array.from({length:rowCount},(_,i)=>i+1),cols=Array.from({length:colCount},(_,i)=>i+1);
+ const pdf=Buffer.from(pdfBuilder({gridOnly:true,name:'Page fit',rows:rows.map(String),cols:cols.map(String),values:rows.map(a=>cols.map(b=>a*b)),row:0,col:0,coordinate:false,squares:false,fraction:null,markers:[],colors:{},result:''})).toString('ascii');
+ const cells=[...pdf.matchAll(/([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) re B/g)].map(m=>m.slice(1).map(Number));
+ assert.equal(cells.length,(rowCount+1)*(colCount+1));
+ const left=Math.min(...cells.map(a=>a[0])),right=Math.max(...cells.map(a=>a[0]+a[2])),bottom=Math.min(...cells.map(a=>a[1])),top=Math.max(...cells.map(a=>a[1]+a[3]));
+ for(const [actual,expected] of [[left,40],[right,555.28],[bottom,40],[top,801.89]])assert.ok(Math.abs(actual-expected)<.01);
+ assert.notEqual(cells[0][2],cells[0][3],'Page-filling cells should be rectangular for these grid sizes');
+}
+console.log('Passed page-filling rectangular cells and retained PDF margins for square and asymmetric grids.');

@@ -40,6 +40,12 @@ Course guide-step buttons expand the grid as needed to display their requested c
 
 The grid has its own scroll area, limited to 65% of the viewport height or 560 pixels. Focus it to scroll with the keyboard, or use a mouse, trackpad, or touch. Freezing applies to table sheets; the coordinate sheet uses labels on grid lines, so its freeze controls are disabled and the graph scrolls as a unit. Freeze choices remain available when returning to a table. Printing restores the full sheet without a scroll limit or frozen overlays.
 
+## Square diagonal
+
+**Highlight square diagonal (1², 2², 3²…)** is checked by default on the multiplication chart, including the fraction reference and guided course. Equal row and column headers form the diagonal: 1² = 1, 2² = 4, 3² = 9, and so on. Each diagonal cell has a purple border and a small n² label above its product. With different row and column counts, the diagonal ends at the smaller dimension. Other cells with square-valued products, such as 2 × 8 = 16, are not on this equal-header diagonal.
+
+Toggle the checkbox independently of the activity, guides, and markers. It disables on other sheet types and restores its choice when returning to multiplication. Printed charts omit the square labels and styling.
+
 ## Color markers in the kit and course
 
 Markers are available in both **Guided course** and **Explore the kit**. Choose **Cell action → Toggle selected color marker**, select Red, Blue, Gold, or Purple, then tap a cell to toggle that color. Each cell can hold several colors; toggling red leaves its blue marker intact. Keyboard activation works too. Coordinate points display colored rings instead of dots.
@@ -100,11 +106,30 @@ The course explicitly distinguishes visible chart results from complete mathemat
 | Follow multiples | Hold a row steady and scan its first 12 multiples. |
 | Square numbers | Match the headers and follow the marked square diagonal. |
 | Swap & compare | Compare a × b with b × a to investigate commutativity. |
-| Equivalent fractions | Compare rows 2 and 3 at the same column: 2/3 = 4/6 = 6/9. |
+| Equivalent fractions | Choose numerator and denominator rows, then read their equivalent fraction family across columns. |
 | Ratios & scaling | Scale a 2:3 oats-to-milk recipe by the selected column. |
 | Rectangle area | Treat headers as side lengths and count the displayed unit squares. |
 
-At the default size, the division chart shows whole-number quotients from 1–12. Visible factor pairs are limited to the selected headers: a search for 24 shows 2 × 12, 3 × 8, and 4 × 6 and their reversals, while 1 × 24 requires expanding Grid columns to 24. Fraction and ratio lessons use the fixed comparison rows 2 and 3; the column sets the scale factor.
+At the default size, the division chart shows whole-number quotients from 1–12. Visible factor pairs are limited to the selected headers: a search for 24 shows 2 × 12, 3 × 8, and 4 × 6 and their reversals, while 1 × 24 requires expanding Grid columns to 24. The fraction reference supports selectable numerator and denominator rows; ratio lessons retain the fixed comparison rows 2 and 3. The column sets the scale factor.
+
+## Multiplication grid as a fraction reference
+
+Open **Fraction reference** in the navigation, or choose **Equivalent fractions** under the multiplication sheet. Pick a benchmark: 1/2 (red), 1/3 (purple), 2/3 (green), 3/4 (blue), 4/5 (teal), or 5/6 (gold). Both rows in the selected family receive that color; labels identify which is the numerator and which is the denominator. Only the selected benchmark pair is colored, avoiding ambiguity when different benchmarks share rows. The existing marker colors remain independent.
+
+For **3/4**, read rows 3 and 4 in each column:
+
+| Column / scale factor | Numerator | Denominator | Fraction |
+| --- | --- | --- | --- |
+| 1 | 3 | 4 | 3/4 |
+| 2 | 6 | 8 | 6/8 |
+| 3 | 9 | 12 | 9/12 |
+| 4 | 12 | 16 | 12/16 |
+
+Column k gives (3 × k)/(4 × k): multiplying by k/k equals multiplying by 1. The family cards show every visible column. Click one or move the blue column guide to inspect its vertical pair and same-factor explanation. The orange guide still selects an individual row; the benchmark row pairing remains fixed until you change it.
+
+Use **Numerator row** and **Denominator row** independently for custom fractions with headers 1–24, including improper fractions and fractions equal to 1. There is no zero denominator. Changing the benchmark or custom rows expands the grid enough to show both rows. If you later crop the chart, a message explains that the fraction family still refers to the selected headers; **Show both fraction rows** restores their visibility. Fraction challenges follow the selected benchmark. Existing grid markers, independent dimensions, and frozen headers remain available.
+
+The reference tool is an original implementation of the row-pair method described in the supplied explanation. For additional teaching context, see [Math with Purpose: equivalent fractions with multiplication charts](https://www.mathwithpurpose.com/post/unlocking-equivalent-fractions-with-multiplication-charts).
 
 ## Replacement sheets
 
@@ -122,6 +147,16 @@ At the default size, the division chart shows whole-number quotients from 1–12
 Phonics explanations name the onset (beginning) and rime (ending). Familiar classroom words have short meanings, such as **ship → a large boat**. Other combinations, such as **cip**, are labeled practice blends with no everyday meaning taught in this kit. This is a curated classroom vocabulary, not a complete dictionary or pronunciation guide.
 
 The Punnett sheet assumes two equally likely alleles per parent and a simplified single-gene model: AA 25%, Aa 50%, aa 25%. With complete dominance, the dominant phenotype has probability 75%. These probabilities apply independently to each offspring; they do not guarantee a particular set of four offspring.
+
+## Download the current grid as PDF
+
+Select **Download PDF** below the chart to save an A4 PDF directly from the browser. It includes all cells within the current row and column dimensions, including cells scrolled out of view, with selected guides, fraction-family shading, square-diagonal labels, and colored markers. Coordinate sheets export as a line grid with marked points. Markers outside the selected dimensions are omitted.
+
+**PDF: grid only (no header or footer)** omits the page title, description, result, fraction explanation, and footer, and stretches the grid to fill the page inside 40-point margins. Cell width and height are calculated separately, so cells can be rectangular. Grid row/column labels, highlights, square labels and markers are retained. Leave this unchecked for the annotated export. Grid-only filenames end in `-grid-only.pdf`.
+
+The export stretches the chart across the available page width and height, reserving space for annotations when enabled, and includes the current result and, where applicable, its fraction relationship. Large grids use smaller text. Square labels use `n^2` notation in the PDF. This is an export of the current grid, not the course questions or complete kit manual. No internet service or external PDF library is required. The browser controls the save location.
+
+For an unmarked physical-kit chart, use **Print this sheet** instead; the print layout removes markers and pattern shading. You can also select Save as PDF in the browser's print dialog.
 
 ## Print a sheet
 
