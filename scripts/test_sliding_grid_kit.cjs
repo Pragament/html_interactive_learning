@@ -135,3 +135,14 @@ for(const [rowCount,colCount] of [[2,7],[12,12],[24,12]]){
  assert.notEqual(cells[0][2],cells[0][3],'Page-filling cells should be rectangular for these grid sizes');
 }
 console.log('Passed page-filling rectangular cells and retained PDF margins for square and asymmetric grids.');
+const navCode=runtime.slice(runtime.indexOf('function courseNavigation('),runtime.indexOf('function navigateCourse('));
+const navigate=vm.runInNewContext(navCode+';courseNavigation');
+const nav=(s,q,d)=>JSON.parse(JSON.stringify(navigate(stages,s,q,d)));
+assert.deepEqual(nav(0,0,-1),{stage:0,question:0,index:0,total:42});
+assert.deepEqual(nav(0,4,1),{stage:1,question:0,index:5,total:42});
+assert.deepEqual(nav(1,0,-1),{stage:0,question:4,index:4,total:42});
+assert.deepEqual(nav(8,2,1),{stage:8,question:2,index:41,total:42});
+for(let stage=0;stage<stages.length;stage++)for(let q=0;q<stages[stage].questions.length;q++){
+ const position=nav(stage,q,0);if(position.index<41){const next=nav(stage,q,1);assert.equal(nav(next.stage,next.question,-1).index,position.index);}
+}
+console.log('Passed Previous/Next course navigation, stage transitions, boundaries and round trips across all questions.');
