@@ -88,13 +88,32 @@ The course includes all 36 questions from the supplied `Sliding_Grid_Kit_Questio
 
 Each stage includes a learning goal, explanation, observation prompt, questions, clues, and worked answers. **Try the guide movements** buttons set the actual chart to suggested crossings. Read the observation beside those buttons, then use **View the grid** to inspect the chart and adjust its sliders. Learners record factor lists, trees, and written reasoning in their notebooks.
 
-Enabled buttons have hover, pressed, and keyboard-focus states; disabled buttons are muted and cannot be activated. **Check course answer** enables after selecting an answer and disables after checking that same choice. Selecting a different choice enables it again after an incorrect attempt. **Show clue** disables once the clue or answer is visible. **Worked answer** enables after a checked attempt and disables once the answer is visible. **Retry without answer** enables after an attempt. Correct answers and revealed solutions lock the choices until retry. **Continue** enables after a correct answer, a revealed solution, or previously earned completion. On the final question it becomes **Finish course**, then disables after finishing.
+Enabled buttons have hover, pressed, and keyboard-focus states; disabled buttons are muted and cannot be activated. **Check course answer** enables after selecting an answer and disables after checking that same choice. Selecting a different choice enables it again after an incorrect attempt. **RUCSAC clues** reveals one of six prompts per click and disables after all six prompts or the worked answer are visible. **Worked answer** enables after a checked attempt and disables once the answer is visible. **Retry without answer** enables after an attempt. Correct answers and revealed solutions lock the choices until retry. **Continue** enables after a correct answer, a revealed solution, or previously earned completion. On the final question it becomes **Finish course**, then disables after finishing.
 
 Choose an answer and select **Check course answer**. A correct independent answer counts toward the 42-question progress total. After one checked attempt, **Worked answer** reveals the explanation and allows continuing without awarding completion. **Retry without answer** clears the selection and explanation so the learner can try independently. Previously earned completion is retained. These are practice checks, not secure assessments.
 
 Use **Previous** and **Next** above the progress bar to browse questions freely, including across stage boundaries. Previous disables on the first question and Next disables on the last. Browsing does not award completion. The position label shows the question number across the full 42-question course. **Continue** still follows the checked-answer flow; the menus can jump directly to any stage or question. Browser-local storage retains completed question IDs; a status message explains when storage is unavailable. **Reset course progress** clears only this course’s saved completion. No account, server, or network access is needed.
 
 The course explicitly distinguishes visible chart results from complete mathematical arguments. It covers factor pairs outside 1–12, the difference bound for common divisors, primality checks up to a square root, the special status of 1, co-prime composite pairs, and repeated prime factors. Higher-order questions include remainders and the smallest positive square divisible by 6 and 8.
+
+## RUCSAC clues for every course question
+
+Each of the 42 questions includes original, question-specific prompts for all six steps of **RUCSAC**:
+
+| Step | What the clue helps the learner do |
+| --- | --- |
+| R — Read | Identify the quantities, units, limits, and other relevant facts. |
+| U — Understand | State what must be found, including questions with more than one part. |
+| C — Choose | Select the operation or strategy, such as multiples, LCM, factors, HCF, or a factor tree. |
+| S — Solve | Plan the actual guide movements and written calculations. |
+| A — Answer | Form an answer with appropriate units or labels, without revealing the final result. |
+| C — Check | Use inverse operations, divisibility, bounds, factor counts, or multiplication to verify it. |
+
+Select **RUCSAC clues** to reveal Read, then use **Next RUCSAC clue** to continue in order. Earlier prompts stay visible. After Check, the button disables. Clues do not award completion. Changing questions, using Previous/Next, or selecting **Retry without answer** starts the clues again; correct answers and worked-answer reveals retain their existing button rules.
+
+The prompts distinguish LCM from HCF situations, complete factor lists from the chart’s limited pairs, and simple calculations from multi-step remainder or square questions. The two C steps have separate labels: Choose and Check. The course’s answer choices and separately controlled **Worked answer** remain available.
+
+Framework reference: [Twinkl’s RUCSAC overview](https://www.twinkl.co.uk/teaching-wiki/rucsac). The question-specific clue text is written for this kit.
 
 ## Multiplication-chart investigations
 

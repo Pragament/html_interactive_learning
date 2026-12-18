@@ -146,3 +146,20 @@ for(let stage=0;stage<stages.length;stage++)for(let q=0;q<stages[stage].question
  const position=nav(stage,q,0);if(position.index<41){const next=nav(stage,q,1);assert.equal(nav(next.stage,next.question,-1).index,position.index);}
 }
 console.log('Passed Previous/Next course navigation, stage transitions, boundaries and round trips across all questions.');
+const rucsacKeys=['read','understand','choose','solve','answer','check'];
+for(const q of questions){
+ assert.deepEqual(Array.from(Object.keys(q.rucsac)),rucsacKeys,`RUCSAC sequence for question ${q.id}`);
+ for(const key of rucsacKeys)assert.ok(q.rucsac[key].trim().length>12,`Missing ${key} clue for ${q.id}`);
+ assert.notEqual(q.rucsac.answer,q.answer,`Answer prompt should not be the revealed answer for ${q.id}`);
+}
+const clue=id=>questions.find(q=>q.id===id).rucsac;
+assert.match(clue(1).choose,/LCM/);assert.match(clue(1).check,/smaller positive/);assert.match(clue(1).answer,/minutes/);
+assert.match(clue(8).choose,/HCF/);assert.match(clue(8).answer,/cm/);
+assert.match(clue(14).check,/remainder from 0 to 5/);
+assert.match(clue(30).understand,/not asking for a ringing time/);
+assert.match(clue(33).check,/exceeds 5/);
+assert.match(clue(35).read,/Zero is excluded/);
+assert.match(clue(26).check,/recover 60/);
+const rucsacSequence=vm.runInNewContext(data+';JSON.stringify(rucsacSteps)');
+assert.deepEqual(JSON.parse(rucsacSequence).map(step=>step[0]),rucsacKeys);
+console.log('Passed RUCSAC coverage for all 42 questions, six ordered steps, problem-specific checks, and answer scaffolds.');
