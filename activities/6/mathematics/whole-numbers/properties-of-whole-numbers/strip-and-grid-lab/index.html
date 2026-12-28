@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strip &amp; Grid Lab — Properties of Whole Numbers</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-whole-numbers-properties-of-whole-numbers-strip-and-grid-lab",
+  "order": 410,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Whole Numbers",
+  "subtopic": "Properties of Whole Numbers",
+  "title": "Strip & Grid Lab — Properties of Whole Numbers",
+  "description": "Join coloured strips on a number line, turn a grid on its side and cut a grid in two to see that addition and multiplication are commutative and that multiplication distributes over addition. Predict before each reveal, practise with checked questions, and do the same activity on paper with a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "property=add&a=5&b=3",
+  "supported_url_parameters": {
+    "property": {"type": "string", "default": "add", "values": ["add", "multiply", "distribute"], "behavior": "Opens the chosen property."},
+    "a": {"type": "integer", "default": 5, "min": 1, "max": 9, "behavior": "First number (strip length or number of rows)."},
+    "b": {"type": "integer", "default": 3, "min": 1, "max": 9, "behavior": "Second number (strip length or number of columns)."},
+    "c": {"type": "integer", "default": 2, "min": 1, "max": 6, "behavior": "Third number, used by the distributive property."}
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--blue-soft:#dbeafe;--red:#e11d48;--red-soft:#ffe4e6;
+    --green:#16a34a;--green-soft:#dcfce7;--amber:#b45309;--amber-soft:#fef3c7;
+    --accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 180px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:120px}
+  .control output{min-width:1.4em;text-align:center;font-weight:700}
+  .chip-blue{color:var(--blue)} .chip-red{color:var(--red)}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{width:100%;border:1px solid var(--line);border-radius:12px;background:#fcfcff;display:block}
+  .equation{font-size:1.15rem;font-weight:700;text-align:center;margin:10px 0 0;min-height:1.6em}
+  .equation .b{color:var(--blue)} .equation .r{color:var(--red)} .equation .g{color:var(--green)}
+  .predict{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    .p-ruler{position:relative;height:16mm;margin:3mm 0 6mm 4mm;width:180mm}
+    .p-ruler .base{position:absolute;left:0;right:0;top:8mm;border-top:0.4mm solid #000}
+    .p-ruler .tick{position:absolute;top:6mm;height:4mm;border-left:0.3mm solid #000}
+    .p-ruler .num{position:absolute;top:10.5mm;font-size:7pt;transform:translateX(-50%)}
+    .p-ruler .lab{position:absolute;left:-4mm;top:0;font-size:9pt;font-weight:bold}
+    .p-strips{display:flex;flex-wrap:wrap;gap:4mm;margin:2mm 0 6mm}
+    .p-strip{display:flex;border:0.3mm solid #000;height:10mm}
+    .p-strip span{width:10mm;height:10mm;border-right:0.2mm solid #666}
+    .p-strip span:last-child{border-right:0}
+    .p-grid{display:grid;grid-template-columns:repeat(15,10mm);border-top:0.2mm solid #555;border-left:0.2mm solid #555;margin:3mm 0 6mm;width:max-content}
+    .p-grid span{width:10mm;height:10mm;border-right:0.2mm solid #555;border-bottom:0.2mm solid #555}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Strip &amp; Grid Lab</h1>
+  <p>Class VI · Whole Numbers · Properties of Whole Numbers — try it on screen, then do it on paper.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" aria-label="Property">
+    <button class="tab" role="tab" id="tab-add" data-prop="add" aria-selected="true">1. Addition is commutative<small>Join two strips both ways</small></button>
+    <button class="tab" role="tab" id="tab-multiply" data-prop="multiply" aria-selected="false">2. Multiplication is commutative<small>Turn a grid on its side</small></button>
+    <button class="tab" role="tab" id="tab-distribute" data-prop="distribute" aria-selected="false">3. Distributive property<small>Cut a grid into two parts</small></button>
+  </div>
+
+  <section class="card" aria-live="polite">
+    <h2 id="lab-title"></h2>
+    <p class="muted" id="lab-intro"></p>
+    <div class="controls" id="controls"></div>
+    <svg class="stage" id="stage" viewBox="0 0 880 300" role="img" aria-labelledby="lab-title"></svg>
+    <p class="equation" id="equation"></p>
+  </section>
+
+  <div class="two">
+    <section class="card predict" id="predict-card">
+      <h3>🤔 Predict first</h3>
+      <p id="predict-q"></p>
+      <div class="choices" id="predict-choices"></div>
+      <p class="feedback" id="predict-feedback"></p>
+      <button class="btn" id="reveal-btn"></button>
+    </section>
+    <section class="card">
+      <h3>What did we find?</h3>
+      <p class="rule" id="rule"></p>
+      <p class="muted" id="rule-more"></p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-prop">Next property →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✂️ Do it on paper (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Based on the activities for properties of whole numbers in the NCERT Laboratory Manual (Mathematics, Upper Primary). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const PROPS = ['add','multiply','distribute'];
+  const LIMITS = {a:[1,9], b:[1,9], c:[1,6]};
+  const state = {prop:'add', a:5, b:3, c:2, revealed:false, predicted:false, answered:0, correct:0};
+  const $ = id => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const clamp = (v,[lo,hi]) => Math.min(hi, Math.max(lo, v));
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+  // ---------- read URL parameters ----------
+  const params = new URLSearchParams(location.search);
+  const alias = {addition:'add', add:'add', multiply:'multiply', multiplication:'multiply', distribute:'distribute', distributive:'distribute'};
+  if (alias[(params.get('property')||'').toLowerCase()]) state.prop = alias[params.get('property').toLowerCase()];
+  for (const k of ['a','b','c']) { const n = parseInt(params.get(k),10); if (Number.isFinite(n)) state[k] = clamp(n, LIMITS[k]); }
+
+  // ---------- SVG helpers ----------
+  function el(name, attrs, text){
+    const n = document.createElementNS(NS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  // Runs after the browser has painted the starting state, so CSS transitions play.
+  function later(fn){ requestAnimationFrame(() => requestAnimationFrame(fn)); }
+  function clearStage(h){ const s = $('stage'); s.replaceChildren(); s.setAttribute('viewBox', `0 0 880 ${h}`); return s; }
+
+  // ---------- content for each property ----------
+  const CONTENT = {
+    add: {
+      title: 'Addition is commutative',
+      intro: 'A blue strip of length a and a red strip of length b are joined on line l₁. On line l₂ the red strip goes first. Where does each line end?',
+      controls: [['a','Blue strip a','chip-blue'],['b','Red strip b','chip-red']],
+      predictQ: s => `On l₁ the blue ${s.a} cm strip comes first and ends at ${s.a + s.b}. If the red ${s.b} cm strip goes first on l₂, where will l₂ end?`,
+      predictChoices: s => [['before', `Before ${s.a+s.b}`], ['same', `Exactly at ${s.a+s.b}`], ['after', `After ${s.a+s.b}`]],
+      predictRight: 'same',
+      revealLabel: 'Place the strips on l₂',
+      rule: 'Changing the order of two numbers does not change their sum: a + b = b + a.',
+      more: 'Both lines end at the same mark, whatever lengths you choose. Subtraction is different: 7 − 3 = 4 but 3 − 7 is not a whole number.'
+    },
+    multiply: {
+      title: 'Multiplication is commutative',
+      intro: 'A grid with a rows and b columns has a × b squares. Turn the sheet on its side: now it has b rows and a columns. Does the number of squares change?',
+      controls: [['a','Rows a','chip-blue'],['b','Columns b','chip-red']],
+      predictQ: s => `This grid has ${s.a} rows of ${s.b} squares. After turning it on its side it will have ${s.b} rows of ${s.a}. How many squares will it have?`,
+      predictChoices: s => [['fewer','Fewer squares'], ['same', `The same, ${s.a*s.b} squares`], ['more','More squares']],
+      predictRight: 'same',
+      revealLabel: 'Turn the sheet on its side',
+      rule: 'Changing the order of two numbers does not change their product: a × b = b × a.',
+      more: 'Turning the sheet moves the squares but never adds or removes any. Division is different: 12 ÷ 3 = 4 but 3 ÷ 12 is not a whole number.'
+    },
+    distribute: {
+      title: 'Multiplication distributes over addition',
+      intro: 'A grid has a rows, with b blue columns and c red columns. Count it as one rectangle, a × (b + c), then cut it into a blue and a red part.',
+      controls: [['a','Rows a',''],['b','Blue columns b','chip-blue'],['c','Red columns c','chip-red']],
+      predictQ: s => `The whole grid has ${s.a} × ${s.b + s.c} = ${s.a*(s.b+s.c)} squares. If we cut it into the blue part (${s.a} × ${s.b}) and the red part (${s.a} × ${s.c}), how many squares will the two parts have together?`,
+      predictChoices: s => [['fewer','Fewer than before'], ['same', `The same, ${s.a*(s.b+s.c)}`], ['more','More than before']],
+      predictRight: 'same',
+      revealLabel: 'Cut along the line',
+      rule: 'Multiplying a sum is the same as multiplying each part and adding: a × (b + c) = a × b + a × c.',
+      more: 'This makes mental maths easy: 6 × 104 = 6 × 100 + 6 × 4 = 600 + 24 = 624.'
+    }
+  };
+
+  // ---------- drawing ----------
+  function drawAdd(){
+    const {a,b,revealed} = state;
+    const s = clearStage(250);
+    const x0 = 60, unit = 38, max = 20;
+    const lines = [{y:80, label:'l₁', first:['b',a], second:['r',b]}, {y:190, label:'l₂', first:['r',b], second:['b',a]}];
+    lines.forEach((ln, i) => {
+      s.append(el('text',{x:16,y:ln.y+5,'font-size':18,'font-weight':700,fill:'#374151'}, ln.label));
+      s.append(el('line',{x1:x0,y1:ln.y,x2:x0+unit*max,y2:ln.y,stroke:'#374151','stroke-width':2}));
+      for (let k=0;k<=max;k++){
+        s.append(el('line',{x1:x0+k*unit,y1:ln.y-6,x2:x0+k*unit,y2:ln.y+6,stroke:'#6b7280','stroke-width':1}));
+        s.append(el('text',{x:x0+k*unit,y:ln.y+24,'font-size':12,'text-anchor':'middle',fill:'#6b7280'}, k));
+      }
+      if (i === 1 && !revealed) return;
+      let at = 0;
+      for (const [colour,len] of [ln.first, ln.second]){
+        const fill = colour==='b' ? '#3b82f6' : '#f43f5e';
+        const g = el('g',{class:'strip'});
+        for (let k=0;k<len;k++) g.append(el('rect',{x:x0+(at+k)*unit,y:ln.y-30,width:unit,height:22,fill,stroke:'#fff','stroke-width':1.5,rx:2}));
+        g.append(el('text',{x:x0+(at+len/2)*unit,y:ln.y-14,'font-size':13,'font-weight':700,'text-anchor':'middle',fill:'#fff'}, `${len} cm`));
+        if (i === 1){ g.style.opacity = 0; g.style.transition = 'opacity .5s'; later(() => { g.style.opacity = 1; }); }
+        s.append(g); at += len;
+      }
+    });
+    const endX = x0 + (a+b)*unit;
+    s.append(el('line',{x1:endX,y1:40,x2:endX,y2:revealed?215:100,stroke:'#16a34a','stroke-width':2.5,'stroke-dasharray':'6 5'}));
+    s.append(el('text',{x:endX,y:32,'font-size':14,'font-weight':700,'text-anchor':'middle',fill:'#16a34a'}, `${a+b}`));
+    $('equation').innerHTML = revealed
+      ? `<span class="b">${a}</span> + <span class="r">${b}</span> = <span class="g">${a+b}</span> &nbsp;and&nbsp; <span class="r">${b}</span> + <span class="b">${a}</span> = <span class="g">${a+b}</span>`
+      : `<span class="b">${a}</span> + <span class="r">${b}</span> = <span class="g">${a+b}</span> &nbsp;and&nbsp; <span class="r">${b}</span> + <span class="b">${a}</span> = ?`;
+  }
+
+  function gridGroup(rows, cols, x, y, cell, colourFor){
+    const g = el('g',{});
+    for (let r=0;r<rows;r++) for (let c=0;c<cols;c++)
+      g.append(el('rect',{x:x+c*cell,y:y+r*cell,width:cell,height:cell,fill:colourFor(r,c),stroke:'#fff','stroke-width':1.5,rx:2}));
+    return g;
+  }
+
+  function drawMultiply(){
+    const {a,b,revealed} = state;
+    const s = clearStage(330);
+    const cell = 30, cx = 440, cy = 165;
+    const w = b*cell, h = a*cell;
+    const wrap = el('g',{});
+    wrap.append(gridGroup(a, b, -w/2, -h/2, cell, () => '#3b82f6'));
+    wrap.style.transformOrigin = '0px 0px';
+    wrap.style.transition = 'transform .9s ease';
+    wrap.setAttribute('transform', `translate(${cx} ${cy})`);
+    const inner = wrap.firstChild;
+    inner.style.transformOrigin = '0px 0px';
+    inner.style.transition = 'transform .9s ease';
+    inner.style.transform = 'rotate(0deg)';
+    s.append(wrap);
+    if (revealed) later(() => { inner.style.transform = 'rotate(90deg)'; });
+    const rows = revealed ? b : a, cols = revealed ? a : b;
+    s.append(el('text',{x:cx,y:22,'font-size':15,'font-weight':700,'text-anchor':'middle',fill:'#374151'}, `${rows} rows × ${cols} columns = ${a*b} squares`));
+    $('equation').innerHTML = revealed
+      ? `<span class="b">${a}</span> × <span class="r">${b}</span> = <span class="g">${a*b}</span> &nbsp;and&nbsp; <span class="r">${b}</span> × <span class="b">${a}</span> = <span class="g">${a*b}</span>`
+      : `<span class="b">${a}</span> × <span class="r">${b}</span> = <span class="g">${a*b}</span> &nbsp;and&nbsp; <span class="r">${b}</span> × <span class="b">${a}</span> = ?`;
+  }
+
+  function drawDistribute(){
+    const {a,b,c,revealed} = state;
+    const s = clearStage(320);
+    const cell = 30, gap = revealed ? 60 : 0;
+    const total = (b+c)*cell + gap;
+    const x = 440 - total/2, y = 160 - a*cell/2;
+    s.append(gridGroup(a, b, x, y, cell, () => '#3b82f6'));
+    const red = gridGroup(a, c, x + b*cell, y, cell, () => '#f43f5e');
+    red.style.transition = 'transform .7s ease';
+    red.style.transform = 'translateX(0px)';
+    s.append(red);
+    if (revealed) later(() => { red.style.transform = `translateX(${gap}px)`; });
+    if (!revealed){
+      s.append(el('line',{x1:x+b*cell,y1:y-14,x2:x+b*cell,y2:y+a*cell+14,stroke:'#111827','stroke-width':2,'stroke-dasharray':'6 4'}));
+      s.append(el('text',{x:x+b*cell,y:y-20,'font-size':18,'text-anchor':'middle'}, '✂'));
+      s.append(el('text',{x:440,y:y+a*cell+40,'font-size':15,'font-weight':700,'text-anchor':'middle',fill:'#374151'}, `${a} × (${b} + ${c}) = ${a} × ${b+c} = ${a*(b+c)} squares`));
+    } else {
+      s.append(el('text',{x:x+b*cell/2,y:y+a*cell+28,'font-size':14,'font-weight':700,'text-anchor':'middle',fill:'#2563eb'}, `${a} × ${b} = ${a*b}`));
+      s.append(el('text',{x:x+b*cell+gap+c*cell/2,y:y+a*cell+28,'font-size':14,'font-weight':700,'text-anchor':'middle',fill:'#e11d48'}, `${a} × ${c} = ${a*c}`));
+      s.append(el('text',{x:x+b*cell+gap/2,y:y+a*cell/2+6,'font-size':22,'font-weight':700,'text-anchor':'middle',fill:'#374151'}, '+'));
+    }
+    $('equation').innerHTML = revealed
+      ? `${a} × (<span class="b">${b}</span> + <span class="r">${c}</span>) = <span class="g">${a*(b+c)}</span> &nbsp;=&nbsp; <span class="b">${a} × ${b}</span> + <span class="r">${a} × ${c}</span> = ${a*b} + ${a*c}`
+      : `${a} × (<span class="b">${b}</span> + <span class="r">${c}</span>) = <span class="g">${a*(b+c)}</span> &nbsp;=&nbsp; <span class="b">${a} × ${b}</span> + <span class="r">${a} × ${c}</span> = ?`;
+  }
+
+  const DRAW = {add:drawAdd, multiply:drawMultiply, distribute:drawDistribute};
+
+  // ---------- practice questions (pure, testable) ----------
+  function uniqueChoices(answer, others){
+    const out = [String(answer)];
+    for (const o of others){ const t = String(o); if (!out.includes(t)) out.push(t); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = String(Number(answer) + k++); if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  function makeQuestions(prop, rnd){
+    const r = rnd || randInt;
+    const pick = (list, n) => shuffle(list).slice(0, n);
+    const bank = {
+      add: [
+        () => { const x=r(11,49), y=r(11,49); return {prompt:`${x} + ${y} = ${y} + ?`, answer:String(x), choices:uniqueChoices(x,[y,x+y,Math.abs(x-y)||x+2]), explain:`Changing the order does not change the sum, so the missing number is ${x}.`}; },
+        () => { const x=r(2,9), y=r(2,9); return {prompt:`A ${x} cm strip and a ${y} cm strip are joined. Then their order is swapped. How long is the joined strip now?`, answer:`${x+y} cm`, choices:uniqueChoices(`${x+y} cm`,[`${x*y} cm`,`${Math.abs(x-y)||1} cm`,`${x+y+1} cm`]), explain:`The order does not matter: ${x} + ${y} = ${y} + ${x} = ${x+y}.`}; },
+        () => { const x=r(3,9), y=r(10,19); return {prompt:'Which of these shows that addition is commutative?', answer:`${x} + ${y} = ${y} + ${x}`, choices:[`${x} + ${y} = ${y} + ${x}`, `${y} − ${x} = ${x} − ${y}`, `${x} × ${y} = ${y} × ${x}`, `(${x} + ${y}) + 1 = ${x} + (${y} + 1)`], explain:'Only the first one swaps the order of two numbers being added.'}; },
+        () => { const x=r(6,9), y=r(1,5); return {prompt:`Is ${x} − ${y} the same as ${y} − ${x}?`, answer:'No, subtraction is not commutative', choices:['No, subtraction is not commutative','Yes, both are equal',`Yes, both are ${x-y}`,'Only when both numbers are odd'], explain:`${x} − ${y} = ${x-y}, but ${y} − ${x} is not a whole number. Swapping works for addition, not subtraction.`}; }
+      ],
+      multiply: [
+        () => { const x=r(11,29), y=r(3,9); return {prompt:`${x} × ${y} = ? × ${x}`, answer:String(y), choices:uniqueChoices(y,[x,x*y,x+y]), explain:`Changing the order does not change the product, so the missing number is ${y}.`}; },
+        () => { const x=r(2,6), y=r(3,9); return {prompt:`A grid has ${x} rows and ${y} columns. It is turned on its side. How many squares does it have now?`, answer:String(x*y), choices:uniqueChoices(x*y,[x+y,x*y+y,y]), explain:`Turning it gives ${y} rows of ${x}: ${y} × ${x} = ${x} × ${y} = ${x*y}.`}; },
+        () => { const x=r(3,9), y=r(2,9); return {prompt:'Which of these shows that multiplication is commutative?', answer:`${x} × ${y} = ${y} × ${x}`, choices:[`${x} × ${y} = ${y} × ${x}`, `${x} + ${y} = ${y} + ${x}`, `${x} ÷ ${y} = ${y} ÷ ${x}`, `${x} × (${y} + 1) = ${x} × ${y} + ${x} × 1`], explain:'Only the first one swaps the order of two numbers being multiplied.'}; },
+        () => { const y=r(2,4), x=y*r(3,5); return {prompt:`Is ${x} ÷ ${y} the same as ${y} ÷ ${x}?`, answer:'No, division is not commutative', choices:['No, division is not commutative','Yes, both are equal',`Yes, both are ${x/y}`,'Only when the first number is bigger'], explain:`${x} ÷ ${y} = ${x/y}, but ${y} ÷ ${x} is not a whole number. Swapping works for multiplication, not division.`}; }
+      ],
+      distribute: [
+        () => { const x=r(3,9), y=r(2,9), z=r(2,9); return {prompt:`${x} × (${y} + ${z}) = ${x} × ${y} + ${x} × ?`, answer:String(z), choices:uniqueChoices(z,[y,x,y+z]), explain:`Multiply ${x} by each part: ${x} × ${y} + ${x} × ${z}.`}; },
+        () => { const x=r(3,9), z=r(2,9); const n=100+z; return {prompt:`Use the distributive property: ${x} × ${n} = ?`, answer:String(x*n), choices:uniqueChoices(x*n,[x*100+z, x*1000+x*z, x*(100+z)+x]), explain:`${x} × ${n} = ${x} × 100 + ${x} × ${z} = ${x*100} + ${x*z} = ${x*n}.`}; },
+        () => { const x=r(2,6), y=r(2,5), z=r(2,5); return {prompt:`A grid has ${x} rows, with ${y} blue columns and ${z} red columns. How many squares are there in all?`, answer:String(x*(y+z)), choices:uniqueChoices(x*(y+z),[x*y+z, x+y+z, x*y*z]), explain:`${x} × (${y} + ${z}) = ${x} × ${y} + ${x} × ${z} = ${x*y} + ${x*z} = ${x*(y+z)}.`}; },
+        () => { const x=r(3,9), y=r(2,6), z=r(2,6); return {prompt:`Which statement is correct?`, answer:`${x} × (${y} + ${z}) = ${x} × ${y} + ${x} × ${z}`, choices:[`${x} × (${y} + ${z}) = ${x} × ${y} + ${x} × ${z}`, `${x} × (${y} + ${z}) = ${x} × ${y} + ${z}`, `${x} + (${y} × ${z}) = ${x} × ${y} + ${x} × ${z}`, `${x} × (${y} + ${z}) = (${x} + ${y}) × ${z}`], explain:`Both ${y} and ${z} must be multiplied by ${x}.`}; }
+      ]
+    };
+    return pick(bank[prop], 3).map(f => { const q = f(); q.choices = shuffle(q.choices); return q; });
+  }
+
+  // ---------- rendering the page ----------
+  function renderControls(){
+    const box = $('controls'); box.replaceChildren();
+    for (const [k,label,cls] of CONTENT[state.prop].controls){
+      const wrap = document.createElement('div'); wrap.className = 'control';
+      const id = 'ctl-' + k;
+      wrap.innerHTML = `<label for="${id}" class="${cls}">${label}</label><input type="range" id="${id}" min="${LIMITS[k][0]}" max="${LIMITS[k][1]}" value="${state[k]}"><output id="${id}-out">${state[k]}</output>`;
+      wrap.querySelector('input').addEventListener('input', e => {
+        state[k] = Number(e.target.value); $(id + '-out').textContent = state[k];
+        state.revealed = false; state.predicted = false; renderPredict(); DRAW[state.prop]();
+      });
+      box.append(wrap);
+    }
+    const shuffleBtn = document.createElement('button');
+    shuffleBtn.className = 'btn secondary'; shuffleBtn.textContent = '🎲 New numbers';
+    shuffleBtn.addEventListener('click', () => {
+      for (const [k] of CONTENT[state.prop].controls) state[k] = randInt(LIMITS[k][0], k==='c'?LIMITS[k][1]:Math.min(LIMITS[k][1], state.prop==='add'?9:7));
+      state.revealed = false; state.predicted = false; renderControls(); renderPredict(); DRAW[state.prop]();
+    });
+    box.append(shuffleBtn);
+  }
+
+  function renderPredict(){
+    const C = CONTENT[state.prop];
+    $('predict-q').textContent = C.predictQ(state);
+    const box = $('predict-choices'); box.replaceChildren();
+    $('predict-feedback').textContent = ''; $('predict-feedback').className = 'feedback';
+    for (const [key,label] of C.predictChoices(state)){
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = label; b.dataset.key = key;
+      b.addEventListener('click', () => {
+        state.predicted = true;
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === C.predictRight) x.classList.add('right'); });
+        if (key !== C.predictRight) b.classList.add('wrong');
+        const fb = $('predict-feedback');
+        fb.textContent = key === C.predictRight ? 'Good prediction! Now check it.' : 'Let us check and see what really happens.';
+        fb.className = 'feedback ' + (key === C.predictRight ? 'ok' : 'no');
+        $('reveal-btn').disabled = false;
+      });
+      box.append(b);
+    }
+    const btn = $('reveal-btn');
+    btn.textContent = state.revealed ? '↺ Show it again' : C.revealLabel;
+    btn.disabled = !state.predicted && !state.revealed;
+  }
+
+  function renderQuestions(){
+    state.answered = 0; state.correct = 0; updateScore();
+    const box = $('questions'); box.replaceChildren();
+    makeQuestions(state.prop).forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => {
+          choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); });
+          const ok = ch === q.answer; if (!ok) b.classList.add('wrong');
+          fb.textContent = (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+          state.answered++; if (ok) state.correct++; updateScore();
+        });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+    });
+  }
+  function updateScore(){ $('score').textContent = state.answered ? `— ${state.correct} / ${state.answered}` : ''; }
+
+  // ---------- offline activity ----------
+  const OFFLINE = {
+    add: {
+      materials: 'Cardboard, white paper, graph-paper strips (1 cm squares), blue and red colours, scissors and glue.',
+      steps: [
+        'Paste a white paper on the cardboard and draw two lines, l₁ and l₂. Mark both in centimetres from 0 to 18 (or use the printed sheet).',
+        'Colour and cut two blue strips of the same length, for example 5 cm, and two red strips of another length, for example 3 cm.',
+        'On l₁, paste a blue strip from 0 and a red strip right after it. Mark where the red strip ends.',
+        'On l₂, paste the red strip first and the blue strip after it. Mark where the blue strip ends.',
+        'Compare the two end marks. Repeat with other lengths and fill in the table.'
+      ],
+      head: ['Blue strip a (cm)','Red strip b (cm)','a + b (end of l₁)','b + a (end of l₂)','Same?']
+    },
+    multiply: {
+      materials: 'Cardboard, a white sheet, grid paper (1 cm squares), colours, scissors and glue.',
+      steps: [
+        'On grid paper, colour a rectangle of 3 rows with 4 squares in each row (or use the printed grid).',
+        'Count the squares: 3 rows × 4 squares = 12.',
+        'Cut out the rectangle and paste it on cardboard so you can turn it.',
+        'Turn the rectangle on its side. Count again: now there are 4 rows of 3 squares.',
+        'Repeat with other rectangles and fill in the table.'
+      ],
+      head: ['Rows a','Columns b','a × b','After turning: b × a','Same?']
+    },
+    distribute: {
+      materials: 'Chart paper with 1 cm squares, a pencil, a ruler, blue and red sketch pens, and scissors.',
+      steps: [
+        'Draw a rectangle on the grid with 4 rows and 8 columns (or use the printed grid).',
+        'Colour the first 5 columns blue and the last 3 columns red.',
+        'Count all the squares: 4 × (5 + 3) = 4 × 8 = 32.',
+        'Cut along the line between the blue and red parts. Count each part: 4 × 5 = 20 and 4 × 3 = 12.',
+        'Add the two parts: 20 + 12 = 32. Repeat with other numbers and fill in the table.'
+      ],
+      head: ['a','b','c','a × (b + c)','a × b + a × c','Same?']
+    }
+  };
+  function renderOffline(){
+    const O = OFFLINE[state.prop];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">The printed worksheet has number lines and strips to cut, or a 1 cm grid to colour, plus this table.</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.prop], C = CONTENT[state.prop];
+    const ruler = label => {
+      let h = `<div class="p-ruler"><span class="lab">${label}</span><div class="base"></div>`;
+      for (let k=0;k<=18;k++) h += `<span class="tick" style="left:${k*10}mm"></span><span class="num" style="left:${k*10}mm">${k}</span>`;
+      return h + '</div>';
+    };
+    let body;
+    if (state.prop === 'add'){
+      const strips = [5,5,3,3,4,6,7,2].map(n => `<div class="p-strip">${'<span></span>'.repeat(n)}</div>`).join('');
+      body = ruler('l₁') + ruler('l₂') + `<p>Strips to colour and cut (each square is 1 cm):</p><div class="p-strips">${strips}</div>`;
+    } else {
+      body = `<p>1 cm grid to colour:</p><div class="p-grid">${'<span></span>'.repeat(15*10)}</div>`;
+    }
+    const rows = Array.from({length:4}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${C.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p>${body}
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching ----------
+  function setProp(prop){
+    state.prop = prop; state.revealed = false; state.predicted = false;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.prop === prop)));
+    const C = CONTENT[prop];
+    $('lab-title').textContent = C.title;
+    $('lab-intro').textContent = C.intro;
+    $('rule').textContent = C.rule;
+    $('rule-more').textContent = C.more;
+    $('next-prop').textContent = prop === 'distribute' ? '↺ Start again from property 1' : 'Next property →';
+    renderControls(); renderPredict(); DRAW[prop](); renderQuestions(); renderOffline();
+  }
+
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setProp(t.dataset.prop)));
+  $('reveal-btn').addEventListener('click', () => {
+    state.revealed = true; DRAW[state.prop]();
+    $('reveal-btn').textContent = '↺ Show it again'; // keep the prediction on screen
+  });
+  $('new-questions').addEventListener('click', renderQuestions);
+  $('next-prop').addEventListener('click', () => { setProp(PROPS[(PROPS.indexOf(state.prop)+1) % PROPS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  window.__stripGridLab = {makeQuestions, state, setProp};
+  setProp(state.prop);
+})();
+</script>
+</body>
+</html>
