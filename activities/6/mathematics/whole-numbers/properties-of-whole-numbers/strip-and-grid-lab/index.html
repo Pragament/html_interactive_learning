@@ -184,7 +184,10 @@
   }
   // Runs after the browser has painted the starting state, so CSS transitions play.
   function later(fn){ requestAnimationFrame(() => requestAnimationFrame(fn)); }
-  function clearStage(h){ const s = $('stage'); s.replaceChildren(); s.setAttribute('viewBox', `0 0 880 ${h}`); return s; }
+  // On a phone the drawing uses a narrower canvas, so strips, numbers and squares come out about twice as big.
+  const isNarrow = () => $('stage').getBoundingClientRect().width < 600;
+  let W = 880;
+  function clearStage(h, narrowWidth){ W = isNarrow() ? narrowWidth : 880; const s = $('stage'); s.replaceChildren(); s.setAttribute('viewBox', `0 0 ${W} ${h}`); return s; }
 
   // ---------- content for each property ----------
   const CONTENT = {
@@ -226,15 +229,18 @@
   // ---------- drawing ----------
   function drawAdd(){
     const {a,b,revealed} = state;
-    const s = clearStage(250);
-    const x0 = 60, unit = 38, max = 20;
+    const s = clearStage(250, 400);
+    const narrow = W < 880;
+    // On a phone the line only goes a little past a + b, so each centimetre is as wide as possible.
+    const x0 = narrow ? 34 : 60, max = narrow ? Math.max(10, a + b + 1) : 20, unit = (W - x0 - (narrow ? 14 : 60)) / max;
+    const every = unit < 22 ? 2 : 1;
     const lines = [{y:80, label:'l₁', first:['b',a], second:['r',b]}, {y:190, label:'l₂', first:['r',b], second:['b',a]}];
     lines.forEach((ln, i) => {
-      s.append(el('text',{x:16,y:ln.y+5,'font-size':18,'font-weight':700,fill:'#374151'}, ln.label));
+      s.append(el('text',{x:narrow?4:16,y:ln.y+5,'font-size':18,'font-weight':700,fill:'#374151'}, ln.label));
       s.append(el('line',{x1:x0,y1:ln.y,x2:x0+unit*max,y2:ln.y,stroke:'#374151','stroke-width':2}));
       for (let k=0;k<=max;k++){
         s.append(el('line',{x1:x0+k*unit,y1:ln.y-6,x2:x0+k*unit,y2:ln.y+6,stroke:'#6b7280','stroke-width':1}));
-        s.append(el('text',{x:x0+k*unit,y:ln.y+24,'font-size':12,'text-anchor':'middle',fill:'#6b7280'}, k));
+        if (k % every === 0 || k === a + b) s.append(el('text',{x:x0+k*unit,y:ln.y+24,'font-size':narrow?14:12,'text-anchor':'middle',fill:'#6b7280'}, k));
       }
       if (i === 1 && !revealed) return;
       let at = 0;
@@ -242,7 +248,7 @@
         const fill = colour==='b' ? '#3b82f6' : '#f43f5e';
         const g = el('g',{class:'strip'});
         for (let k=0;k<len;k++) g.append(el('rect',{x:x0+(at+k)*unit,y:ln.y-30,width:unit,height:22,fill,stroke:'#fff','stroke-width':1.5,rx:2}));
-        g.append(el('text',{x:x0+(at+len/2)*unit,y:ln.y-14,'font-size':13,'font-weight':700,'text-anchor':'middle',fill:'#fff'}, `${len} cm`));
+        if (len*unit >= 34) g.append(el('text',{x:x0+(at+len/2)*unit,y:ln.y-14,'font-size':13,'font-weight':700,'text-anchor':'middle',fill:'#fff'}, len*unit >= 50 ? `${len} cm` : `${len}`));
         if (i === 1){ g.style.opacity = 0; g.style.transition = 'opacity .5s'; later(() => { g.style.opacity = 1; }); }
         s.append(g); at += len;
       }
@@ -264,8 +270,8 @@
 
   function drawMultiply(){
     const {a,b,revealed} = state;
-    const s = clearStage(330);
-    const cell = 30, cx = 440, cy = 165;
+    const s = clearStage(330, 420);
+    const cell = 30, cx = W/2, cy = 165;
     const w = b*cell, h = a*cell;
     const wrap = el('g',{});
     wrap.append(gridGroup(a, b, -w/2, -h/2, cell, () => '#3b82f6'));
@@ -287,10 +293,11 @@
 
   function drawDistribute(){
     const {a,b,c,revealed} = state;
-    const s = clearStage(320);
-    const cell = 30, gap = revealed ? 60 : 0;
+    const s = clearStage(320, 420);
+    const gap = revealed ? (W < 880 ? 40 : 60) : 0;
+    const cell = Math.min(30, Math.floor((W - 30 - (W < 880 ? 40 : 60)) / (b+c)));
     const total = (b+c)*cell + gap;
-    const x = 440 - total/2, y = 160 - a*cell/2;
+    const x = W/2 - total/2, y = 160 - a*cell/2;
     s.append(gridGroup(a, b, x, y, cell, () => '#3b82f6'));
     const red = gridGroup(a, c, x + b*cell, y, cell, () => '#f43f5e');
     red.style.transition = 'transform .7s ease';
@@ -300,7 +307,7 @@
     if (!revealed){
       s.append(el('line',{x1:x+b*cell,y1:y-14,x2:x+b*cell,y2:y+a*cell+14,stroke:'#111827','stroke-width':2,'stroke-dasharray':'6 4'}));
       s.append(el('text',{x:x+b*cell,y:y-20,'font-size':18,'text-anchor':'middle'}, '✂'));
-      s.append(el('text',{x:440,y:y+a*cell+40,'font-size':15,'font-weight':700,'text-anchor':'middle',fill:'#374151'}, `${a} × (${b} + ${c}) = ${a} × ${b+c} = ${a*(b+c)} squares`));
+      s.append(el('text',{x:W/2,y:y+a*cell+40,'font-size':15,'font-weight':700,'text-anchor':'middle',fill:'#374151'}, `${a} × (${b} + ${c}) = ${a} × ${b+c} = ${a*(b+c)} squares`));
     } else {
       s.append(el('text',{x:x+b*cell/2,y:y+a*cell+28,'font-size':14,'font-weight':700,'text-anchor':'middle',fill:'#2563eb'}, `${a} × ${b} = ${a*b}`));
       s.append(el('text',{x:x+b*cell+gap+c*cell/2,y:y+a*cell+28,'font-size':14,'font-weight':700,'text-anchor':'middle',fill:'#e11d48'}, `${a} × ${c} = ${a*c}`));
@@ -340,7 +347,8 @@
         () => { const x=r(3,9), y=r(2,9), z=r(2,9); return {prompt:`${x} × (${y} + ${z}) = ${x} × ${y} + ${x} × ?`, answer:String(z), choices:uniqueChoices(z,[y,x,y+z]), explain:`Multiply ${x} by each part: ${x} × ${y} + ${x} × ${z}.`}; },
         () => { const x=r(3,9), z=r(2,9); const n=100+z; return {prompt:`Use the distributive property: ${x} × ${n} = ?`, answer:String(x*n), choices:uniqueChoices(x*n,[x*100+z, x*1000+x*z, x*(100+z)+x]), explain:`${x} × ${n} = ${x} × 100 + ${x} × ${z} = ${x*100} + ${x*z} = ${x*n}.`}; },
         () => { const x=r(2,6), y=r(2,5), z=r(2,5); return {prompt:`A grid has ${x} rows, with ${y} blue columns and ${z} red columns. How many squares are there in all?`, answer:String(x*(y+z)), choices:uniqueChoices(x*(y+z),[x*y+z, x+y+z, x*y*z]), explain:`${x} × (${y} + ${z}) = ${x} × ${y} + ${x} × ${z} = ${x*y} + ${x*z} = ${x*(y+z)}.`}; },
-        () => { const x=r(3,9), y=r(2,6), z=r(2,6); return {prompt:`Which statement is correct?`, answer:`${x} × (${y} + ${z}) = ${x} × ${y} + ${x} × ${z}`, choices:[`${x} × (${y} + ${z}) = ${x} × ${y} + ${x} × ${z}`, `${x} × (${y} + ${z}) = ${x} × ${y} + ${z}`, `${x} + (${y} × ${z}) = ${x} × ${y} + ${x} × ${z}`, `${x} × (${y} + ${z}) = (${x} + ${y}) × ${z}`], explain:`Both ${y} and ${z} must be multiplied by ${x}.`}; }
+        () => { const x=r(3,9), y=r(2,6); let z=r(2,6); if (z === x) z = x === 6 ? 5 : 6; // if z = x, "(x + y) × z" would also be true
+          return {prompt:`Which statement is correct?`, answer:`${x} × (${y} + ${z}) = ${x} × ${y} + ${x} × ${z}`, choices:[`${x} × (${y} + ${z}) = ${x} × ${y} + ${x} × ${z}`, `${x} × (${y} + ${z}) = ${x} × ${y} + ${z}`, `${x} × (${y} + ${z}) = ${x} + ${y} + ${z}`, `${x} × (${y} + ${z}) = (${x} + ${y}) × ${z}`], explain:`Both ${y} and ${z} must be multiplied by ${x}.`}; }
       ]
     };
     return pick(bank[prop], 3).map(f => { const q = f(); q.choices = shuffle(q.choices); return q; });
@@ -500,6 +508,8 @@
   $('next-prop').addEventListener('click', () => { setProp(PROPS[(PROPS.indexOf(state.prop)+1) % PROPS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
   $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
   window.addEventListener('beforeprint', buildPrintSheet);
+  let lastNarrow = null, resizeTimer;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (isNarrow() !== lastNarrow){ lastNarrow = isNarrow(); DRAW[state.prop](); } }, 150); });
 
   window.__stripGridLab = {makeQuestions, state, setProp};
   setProp(state.prop);
