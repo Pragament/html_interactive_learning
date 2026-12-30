@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decimal Grid Lab — Tenths and Hundredths</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-decimals-tenths-and-hundredths-decimal-grid-lab",
+  "order": 420,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Decimals",
+  "subtopic": "Tenths and Hundredths",
+  "title": "Decimal Grid Lab — Tenths and Hundredths",
+  "description": "Shade squares on a 10 × 10 grid to see tenths and hundredths, read the shaded part as a fraction, a decimal and a place value table, and compare two decimals by shading them side by side. Predict before each reveal, practise with checked questions, and do the same activity on graph paper with a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "part=represent&n=37",
+  "supported_url_parameters": {
+    "part": {"type": "string", "default": "represent", "values": ["represent", "compare"], "behavior": "Opens showing a decimal or comparing two decimals."},
+    "n": {"type": "integer", "default": 37, "min": 0, "max": 100, "behavior": "Hundredths shaded on the first grid (37 means 0.37)."},
+    "m": {"type": "integer", "default": 45, "min": 0, "max": 100, "behavior": "Hundredths shaded on the second grid when comparing."}
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:150px}
+  .control output{min-width:3em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .grids{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:flex-start}
+  .gridbox{text-align:center}
+  .gridbox h4{margin:0 0 6px;font-size:1rem}
+  .grid{display:grid;grid-template-columns:repeat(10,1fr);width:min(320px,82vw);aspect-ratio:1;border:2px solid #1f2937;background:#1f2937;gap:1px;touch-action:none;user-select:none}
+  .grid.small{width:min(260px,82vw)}
+  .cell{background:#fff;cursor:pointer}
+  .grid.locked .cell{cursor:default}
+  .cell.on{background:#3b82f6}
+  .grid.second .cell.on{background:#f43f5e}
+  .grid.hidden .cell.on{background:#fff}
+  .readout{font-size:1.05rem;font-weight:700;margin:8px 0 0;min-height:1.5em}
+  table.pv{border-collapse:collapse;margin:10px auto 0;font-size:1rem}
+  table.pv th,table.pv td{border:1px solid #cbd5e1;padding:6px 12px;text-align:center}
+  table.pv th{background:#eef2ff;font-size:.85rem}
+  table.pv td{font-size:1.3rem;font-weight:700}
+  .challenge{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  [hidden]{display:none!important}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    .p-grids{display:grid;grid-template-columns:repeat(3,55mm);gap:6mm;margin:2mm 0 5mm}
+    .p-grid{display:grid;grid-template-columns:repeat(10,5mm);border:0.5mm solid #000;width:max-content}
+    .p-grid span{width:5mm;height:5mm;border-right:0.2mm solid #666;border-bottom:0.2mm solid #666}
+    .p-label{font-size:9pt;margin-top:1mm}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Decimal Grid Lab</h1>
+  <p>Class VI · Decimals · Tenths and Hundredths — shade it on screen, then do it on graph paper.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" aria-label="Part">
+    <button class="tab" role="tab" id="tab-represent" data-part="represent" aria-selected="true">1. Show a decimal<small>Shade squares on a 10 × 10 grid</small></button>
+    <button class="tab" role="tab" id="tab-compare" data-part="compare" aria-selected="false">2. Compare two decimals<small>Which one covers more?</small></button>
+  </div>
+
+  <!-- Part 1 -->
+  <section id="part-represent">
+    <div class="card">
+      <h2>One whole = 100 small squares</h2>
+      <p class="muted">The grid is one whole. Each column is one tenth (0.1) and each small square is one hundredth (0.01). Tap or drag on the squares, or use the slider, which fills whole columns first.</p>
+      <div class="controls">
+        <div class="control"><label for="n-slider">Shaded</label><input type="range" id="n-slider" min="0" max="100" value="37"><output id="n-out">0.37</output></div>
+        <button class="btn secondary" id="clear-btn">Clear</button>
+        <button class="btn secondary" id="fill-tenth">+ 1 tenth</button>
+        <button class="btn secondary" id="fill-hundredth">+ 1 hundredth</button>
+      </div>
+      <div class="grids"><div class="gridbox"><div class="grid" id="grid-main" aria-label="10 by 10 grid"></div></div></div>
+      <p class="readout" id="readout"></p>
+      <table class="pv" aria-label="Place value"><thead><tr><th>Ones</th><th>.</th><th>Tenths</th><th>Hundredths</th></tr></thead><tbody><tr><td id="pv-o">0</td><td>.</td><td id="pv-t">3</td><td id="pv-h">7</td></tr></tbody></table>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🎯 Shade this number</h3>
+        <p id="target-q"></p>
+        <div class="controls"><button class="btn" id="check-target">Check my grid</button><button class="btn secondary" id="new-target">New number</button></div>
+        <p class="feedback" id="target-feedback"></p>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">1 whole = 10 tenths = 100 hundredths. So 1 tenth = 10 hundredths: 0.1 = 0.10.</p>
+        <p class="muted">The first digit after the point counts tenths (whole columns) and the second counts hundredths (single squares). 0.37 is 3 tenths and 7 hundredths, or 37 hundredths.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Part 2 -->
+  <section id="part-compare" hidden>
+    <div class="card">
+      <h2>Which decimal is bigger?</h2>
+      <p class="muted">Pick two decimals. Predict which is bigger, then shade both grids and see which covers more of the whole.</p>
+      <div class="controls">
+        <div class="control"><label for="a-slider" style="color:#2563eb">Blue</label><input type="range" id="a-slider" min="0" max="100" value="50"><output id="a-out">0.5</output></div>
+        <div class="control"><label for="b-slider" style="color:#e11d48">Red</label><input type="range" id="b-slider" min="0" max="100" value="45"><output id="b-out">0.45</output></div>
+        <button class="btn secondary" id="new-pair">🎲 Tricky pair</button>
+      </div>
+      <div class="grids">
+        <div class="gridbox"><h4 id="a-title" style="color:#2563eb"></h4><div class="grid small locked hidden" id="grid-a"></div><p class="readout" id="a-read"></p></div>
+        <div class="gridbox"><h4 id="b-title" style="color:#e11d48"></h4><div class="grid small second locked hidden" id="grid-b"></div><p class="readout" id="b-read"></p></div>
+      </div>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="cmp-q"></p>
+        <div class="choices" id="cmp-choices"></div>
+        <p class="feedback" id="cmp-feedback"></p>
+        <button class="btn" id="cmp-reveal" disabled>Shade both grids</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">To compare decimals, compare the tenths first. Only if the tenths are equal, compare the hundredths.</p>
+        <p class="muted">0.5 is bigger than 0.45: 5 tenths fill five columns, while 0.45 fills four columns and half of the fifth. Writing 0.5 as 0.50 makes it easy to see: 50 hundredths &gt; 45 hundredths.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-part">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✏️ Do it on graph paper (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Based on the decimal-grid activity in the NCERT Laboratory Manual (Mathematics, Upper Primary). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const clamp = n => Math.min(100, Math.max(0, n));
+
+  // ---------- number helpers (pure, testable) ----------
+  // Hundredths n (0–100) written as a decimal in its shortest form: 37 → "0.37", 50 → "0.5", 100 → "1".
+  function dec(n){ if (n === 100) return '1'; if (n % 10 === 0) return n === 0 ? '0' : `0.${n/10}`; return `0.${String(n).padStart(2,'0')}`; }
+  // Always two places: 50 → "0.50".
+  const dec2 = n => n === 100 ? '1.00' : `0.${String(n).padStart(2,'0')}`;
+  const parts = n => ({ones: Math.floor(n/100), tenths: Math.floor((n%100)/10), hundredths: n%10});
+  // Cells are filled column by column, so each full column is exactly one tenth.
+  const order = Array.from({length:100}, (_, k) => (k % 10) * 10 + Math.floor(k / 10));
+
+  const state = {part:'represent', on:new Set(), target:0, a:50, b:45, revealed:false, answered:0, correct:0};
+  const params = new URLSearchParams(location.search);
+  if ((params.get('part')||'').toLowerCase() === 'compare') state.part = 'compare';
+  const pn = parseInt(params.get('n'),10), pm = parseInt(params.get('m'),10);
+  const startN = Number.isFinite(pn) ? clamp(pn) : 37;
+  if (Number.isFinite(pn)) state.a = clamp(pn);
+  if (Number.isFinite(pm)) state.b = clamp(pm);
+
+  // ---------- grids ----------
+  function makeGrid(el){
+    const cells = [];
+    for (let i = 0; i < 100; i++){ const c = document.createElement('div'); c.className = 'cell'; c.dataset.i = i; el.append(c); cells.push(c); }
+    return cells;
+  }
+  const mainCells = makeGrid($('grid-main'));
+  const aCells = makeGrid($('grid-a'));
+  const bCells = makeGrid($('grid-b'));
+  function fillFirst(cells, n){ cells.forEach(c => c.classList.remove('on')); for (let k = 0; k < n; k++) cells[order[k]].classList.add('on'); }
+
+  // Part 1: tapping and dragging toggles squares.
+  let painting = null;
+  $('grid-main').addEventListener('pointerdown', e => {
+    const c = e.target.closest('.cell'); if (!c) return;
+    const i = Number(c.dataset.i); painting = !state.on.has(i);
+    toggle(i, painting); e.preventDefault();
+  });
+  $('grid-main').addEventListener('pointermove', e => {
+    if (painting === null) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const c = el && el.closest && el.closest('#grid-main .cell'); if (c) toggle(Number(c.dataset.i), painting);
+  });
+  window.addEventListener('pointerup', () => { painting = null; });
+  function toggle(i, on){ if (on) state.on.add(i); else state.on.delete(i); drawMain(); }
+  function setCount(n){ state.on = new Set(order.slice(0, n)); drawMain(); }
+  function drawMain(){
+    mainCells.forEach((c, i) => c.classList.toggle('on', state.on.has(i)));
+    const n = state.on.size, p = parts(n);
+    $('n-slider').value = n; $('n-out').textContent = dec(n);
+    $('pv-o').textContent = p.ones; $('pv-t').textContent = p.tenths; $('pv-h').textContent = p.hundredths;
+    $('readout').textContent = n === 100 ? '100 out of 100 squares = 1 whole = 1.00'
+      : `${n} out of 100 squares = ${n}/100 = ${dec2(n)}${n % 10 === 0 && n ? ` = ${dec(n)}` : ''} → ${p.tenths} tenth${p.tenths===1?'':'s'} and ${p.hundredths} hundredth${p.hundredths===1?'':'s'}`;
+  }
+  $('n-slider').addEventListener('input', e => setCount(Number(e.target.value)));
+  $('clear-btn').addEventListener('click', () => setCount(0));
+  $('fill-tenth').addEventListener('click', () => setCount(Math.min(100, state.on.size + 10)));
+  $('fill-hundredth').addEventListener('click', () => setCount(Math.min(100, state.on.size + 1)));
+
+  function newTarget(){
+    const kinds = [() => randInt(1,9)*10, () => randInt(1,9), () => randInt(11,99)];
+    let t; do { t = kinds[randInt(0,2)](); } while (t === state.on.size);
+    state.target = t;
+    $('target-q').innerHTML = `Shade <b>${dec(t)}</b> of the grid, then press Check. <span class="muted">(Any squares will do: only how many matters.)</span>`;
+    $('target-feedback').textContent = ''; $('target-feedback').className = 'feedback';
+  }
+  $('new-target').addEventListener('click', newTarget);
+  $('check-target').addEventListener('click', () => {
+    const n = state.on.size, t = state.target, fb = $('target-feedback');
+    if (n === t){ fb.textContent = `✓ Correct! ${dec(t)} = ${t} hundredths = ${parts(t).tenths} tenths and ${parts(t).hundredths} hundredths.`; fb.className = 'feedback ok'; }
+    else { fb.textContent = `Not yet: you shaded ${n} squares (${dec(n)}). ${dec(t)} needs ${t} squares, so ${n < t ? `shade ${t-n} more` : `remove ${n-t}`}.`; fb.className = 'feedback no'; }
+  });
+
+  // ---------- Part 2 ----------
+  const TRICKY = [[50,45],[30,29],[70,7],[9,10],[40,38],[60,59],[25,3],[80,8],[15,51],[20,19],[5,50],[99,100]];
+  function drawCompare(){
+    const {a, b, revealed} = state;
+    $('a-out').textContent = dec(a); $('b-out').textContent = dec(b);
+    $('a-slider').value = a; $('b-slider').value = b;
+    $('a-title').textContent = `Blue: ${dec(a)}`; $('b-title').textContent = `Red: ${dec(b)}`;
+    fillFirst(aCells, a); fillFirst(bCells, b);
+    $('grid-a').classList.toggle('hidden', !revealed); $('grid-b').classList.toggle('hidden', !revealed);
+    $('a-read').textContent = revealed ? `${a} squares (${dec2(a)})` : '';
+    $('b-read').textContent = revealed ? `${b} squares (${dec2(b)})` : '';
+  }
+  function renderPredict(){
+    const {a, b} = state;
+    $('cmp-q').textContent = `Which is bigger, ${dec(a)} or ${dec(b)}?`;
+    const box = $('cmp-choices'); box.replaceChildren();
+    const right = a > b ? 'a' : b > a ? 'b' : 'same';
+    for (const [key, text] of [['a', `${dec(a)} (blue)`], ['b', `${dec(b)} (red)`], ['same', 'They are equal']]){
+      const btn = document.createElement('button'); btn.className = 'choice'; btn.textContent = text; btn.dataset.key = key;
+      btn.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === right) x.classList.add('right'); });
+        if (key !== right) btn.classList.add('wrong');
+        $('cmp-feedback').textContent = key === right ? 'Good prediction! Now shade both grids to check.' : 'Let us shade both grids and see.';
+        $('cmp-feedback').className = 'feedback ' + (key === right ? 'ok' : 'no');
+        $('cmp-reveal').disabled = false;
+      });
+      box.append(btn);
+    }
+    $('cmp-feedback').textContent = ''; $('cmp-feedback').className = 'feedback';
+    $('cmp-reveal').disabled = true; $('cmp-reveal').textContent = 'Shade both grids';
+  }
+  function resetCompare(){ state.revealed = false; drawCompare(); renderPredict(); }
+  $('a-slider').addEventListener('input', e => { state.a = Number(e.target.value); resetCompare(); });
+  $('b-slider').addEventListener('input', e => { state.b = Number(e.target.value); resetCompare(); });
+  $('new-pair').addEventListener('click', () => { let p; do { p = TRICKY[randInt(0, TRICKY.length-1)]; } while (p[0] === state.a && p[1] === state.b); [state.a, state.b] = Math.random() < .5 ? p : [p[1], p[0]]; resetCompare(); });
+  $('cmp-reveal').addEventListener('click', () => {
+    state.revealed = true; drawCompare();
+    const {a, b} = state, fb = $('cmp-feedback');
+    const msg = a === b ? `Both cover ${a} squares, so ${dec(a)} = ${dec(b)}.`
+      : `${dec(Math.max(a,b))} covers ${Math.max(a,b)} squares and ${dec(Math.min(a,b))} covers ${Math.min(a,b)}, so ${dec(Math.max(a,b))} > ${dec(Math.min(a,b))}.`;
+    fb.textContent = msg; fb.className = 'feedback ok';
+    $('cmp-reveal').textContent = '✓ Shaded';
+    $('cmp-reveal').disabled = true;
+  });
+
+  // ---------- practice questions (pure, testable) ----------
+  function uniqueChoices(answer, others){
+    const out = [answer];
+    for (const o of others){ if (!out.includes(o)) out.push(o); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  function makeQuestions(part){
+    const bank = {
+      represent: [
+        () => { const n = randInt(11,99); return {prompt:`${n} of the 100 squares are shaded. Which decimal shows the shaded part?`, answer:dec(n), choices:uniqueChoices(dec(n), [`${n}.0`, `0.0${n%10}`, `${Math.floor(n/10)}.${n%10}`]), explain:`${n} out of 100 = ${n}/100 = ${dec(n)}.`}; },
+        () => { const t = randInt(1,9); return {prompt:`${t} full columns of the grid are shaded. Which decimal is this?`, answer:dec(t*10), choices:uniqueChoices(dec(t*10), [`0.0${t}`, `${t}.0`, `0.${t}${t}`]), explain:`Each column is one tenth, so ${t} columns = ${t} tenths = ${dec(t*10)} (the same as ${dec2(t*10)}).`}; },
+        () => { const d = randInt(1,9); return {prompt:`Write ${d}/100 as a decimal.`, answer:`0.0${d}`, choices:uniqueChoices(`0.0${d}`, [`0.${d}`, `${d}.0`, `0.${d}0`]), explain:`${d} hundredths: the tenths place is 0 and the hundredths place is ${d}, so ${d}/100 = 0.0${d}.`}; },
+        () => { const t = randInt(1,9), h = randInt(1,9); return {prompt:`In 0.${t}${h}, what does the digit ${t} stand for?`, answer:`${t} tenths`, choices:uniqueChoices(`${t} tenths`, [`${t} hundredths`, `${t} ones`, `${t} tens`]), explain:`The first place after the point is tenths, so ${t} stands for ${t} tenths (${t} full columns).`}; },
+        () => { const t = randInt(1,9); return {prompt:`How many hundredths make ${t} tenth${t===1?'':'s'}?`, answer:String(t*10), choices:uniqueChoices(String(t*10), [String(t), String(t*100), String(t+10)]), explain:`1 tenth = 10 hundredths (one column has 10 squares), so ${t} tenths = ${t*10} hundredths.`}; }
+      ],
+      compare: [
+        () => { const t = randInt(2,9), h = randInt(1,9); const big = t*10, small = (t-1)*10 + h; return {prompt:`Which is bigger: ${dec(big)} or ${dec(small)}?`, answer:dec(big), choices:uniqueChoices(dec(big), [dec(small), 'They are equal', 'You cannot tell']), explain:`Compare tenths first: ${t} tenths > ${t-1} tenths. As hundredths: ${big} > ${small}.`}; },
+        () => { const t = randInt(1,9); return {prompt:`Is 0.${t} equal to 0.${t}0?`, answer:'Yes, they are equal', choices:['Yes, they are equal', `No, 0.${t}0 is bigger`, `No, 0.${t} is bigger`, 'Only on a grid'], explain:`0.${t} = ${t} tenths = ${t*10} hundredths = 0.${t}0. A zero at the end does not change the value.`}; },
+        () => { const d = randInt(2,9); return {prompt:`Which is bigger: 0.${d} or 0.0${d}?`, answer:`0.${d}`, choices:uniqueChoices(`0.${d}`, [`0.0${d}`, 'They are equal', 'You cannot tell']), explain:`0.${d} is ${d} tenths (${d*10} squares) but 0.0${d} is only ${d} hundredths (${d} squares).`}; },
+        () => { const xs = shuffle([randInt(1,9)*10, randInt(1,9)*10 + randInt(1,9), randInt(1,9)]); const uniq = [...new Set(xs)]; if (uniq.length < 3) return makeQuestions('compare')[0]; const sorted = uniq.slice().sort((p,q) => p-q).map(dec); const ans = sorted.join(' < '); return {prompt:`Put ${uniq.map(dec).join(', ')} in order from smallest to biggest.`, answer:ans, choices:uniqueChoices(ans, [sorted.slice().reverse().join(' < '), [sorted[1], sorted[0], sorted[2]].join(' < '), [sorted[0], sorted[2], sorted[1]].join(' < ')]), explain:`Write them all with two places (${uniq.slice().sort((p,q)=>p-q).map(dec2).join(', ')}) and compare the hundredths.`}; }
+      ]
+    };
+    return shuffle(bank[part]).slice(0, 3).map(f => { const q = f(); q.choices = shuffle(q.choices); return q; });
+  }
+  function renderQuestions(){
+    state.answered = 0; state.correct = 0; updateScore();
+    const box = $('questions'); box.replaceChildren();
+    makeQuestions(state.part).forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => {
+          choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); });
+          const ok = ch === q.answer; if (!ok) b.classList.add('wrong');
+          fb.textContent = (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+          state.answered++; if (ok) state.correct++; updateScore();
+        });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+    });
+  }
+  function updateScore(){ $('score').textContent = state.answered ? `— ${state.correct} / ${state.answered}` : ''; }
+
+  // ---------- offline activity ----------
+  const OFFLINE = {
+    represent: {
+      materials: 'Graph paper (or the printed grids), a pencil, a ruler, colour pencils and scissors.',
+      steps: [
+        'On graph paper, draw a square of 10 × 10 small squares (or use a printed grid). This square is one whole.',
+        'Colour one full column. It is 10 of 100 squares, that is 1/10 = 0.1.',
+        'On a new grid, colour just one small square. It is 1/100 = 0.01.',
+        'On another grid, colour 3 full columns and 7 more squares. Count: 37 of 100 squares, so the decimal is 0.37.',
+        'Make your own: colour some squares, then write the fraction, the decimal and the tenths and hundredths in the table.'
+      ],
+      head: ['Squares coloured','Fraction','Decimal','Tenths','Hundredths']
+    },
+    compare: {
+      materials: 'Two printed grids, blue and red colour pencils, scissors and tracing paper (optional).',
+      steps: [
+        'Colour 0.5 on one grid in blue: 5 full columns.',
+        'Colour 0.45 on another grid in red: 4 full columns and 5 more squares.',
+        'Put the grids side by side (or trace one on tracing paper and lay it over the other). Which colour covers more of the whole?',
+        'Write both numbers with two places, 0.50 and 0.45, and check that 50 hundredths > 45 hundredths.',
+        'Repeat with 0.3 and 0.29, and 0.7 and 0.07, and fill in the table.'
+      ],
+      head: ['First decimal','Second decimal','Squares (first)','Squares (second)','Bigger one']
+    }
+  };
+  function renderOffline(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">The printed worksheet has six 10 × 10 grids to colour, plus this table.</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.part];
+    const title = state.part === 'represent' ? 'Show a decimal on a 10 × 10 grid' : 'Compare two decimals';
+    const labels = state.part === 'represent' ? ['0.1','0.01','0.37','My number: ____','My number: ____','My number: ____'] : ['0.5','0.45','0.3','0.29','0.7','0.07'];
+    const grids = labels.map(l => `<div><div class="p-grid">${'<span></span>'.repeat(100)}</div><div class="p-label">${l}</div></div>`).join('');
+    const rows = Array.from({length:4}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p><p>Each grid is one whole: 1 column = 0.1, 1 small square = 0.01.</p>
+      <div class="p-grids">${grids}</div>
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching ----------
+  function setPart(part){
+    state.part = part;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
+    $('part-represent').hidden = part !== 'represent';
+    $('part-compare').hidden = part !== 'compare';
+    $('next-part').textContent = part === 'represent' ? 'Next: compare decimals →' : '↺ Back to showing a decimal';
+    if (part === 'compare') resetCompare();
+    renderQuestions(); renderOffline();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
+  $('new-questions').addEventListener('click', renderQuestions);
+  $('next-part').addEventListener('click', () => { setPart(state.part === 'represent' ? 'compare' : 'represent'); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  window.__decimalGridLab = {makeQuestions, dec, dec2, parts, state, setPart, setCount};
+  setCount(startN); newTarget(); setPart(state.part);
+})();
+</script>
+</body>
+</html>
