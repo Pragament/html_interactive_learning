@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bar Graph Builder — Bar Graph</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-data-handling-bar-graph-bar-graph-builder",
+  "order": 470,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Data Handling",
+  "subtopic": "Bar Graph",
+  "title": "Bar Graph Builder — Bar Graph",
+  "description": "Drag bars to draw a bar graph from a survey table with a chosen scale and check each bar, then read a bar graph of shirts sold to find the most, the least, the difference and the total. Predict before each reveal, practise with checked questions, and make your own survey graph on a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "part=draw&survey=1&scale=5",
+  "supported_url_parameters": {
+    "part": {
+      "type": "string",
+      "default": "draw",
+      "values": [
+        "draw",
+        "read"
+      ],
+      "behavior": "Opens drawing a bar graph or reading one."
+    },
+    "survey": {
+      "type": "integer",
+      "default": 1,
+      "min": 1,
+      "max": 4,
+      "behavior": "Which survey table to draw (1 = free-time activity of 120 students)."
+    },
+    "scale": {
+      "type": "integer",
+      "default": 5,
+      "values": [
+        5,
+        10
+      ],
+      "behavior": "Students shown by one unit of bar height."
+    }
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:140px}
+  .control input[type=number]{width:5.5em;font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .control output{min-width:2.5em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:.95rem}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{display:flex;justify-content:center;overflow:hidden}
+  .stage svg{width:100%;max-width:640px;height:auto;touch-action:none;user-select:none}
+  .readout{font-size:1.05rem;font-weight:700;margin:8px 0 0;min-height:1.5em;text-align:center}
+  .challenge{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  [hidden]{display:none!important}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+    #print-sheet svg{max-width:100%}
+  }
+
+  .control select{font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .bar-wrap{display:grid;gap:12px;grid-template-columns:1fr;align-items:start}
+  @media (min-width:760px){.bar-wrap{grid-template-columns:240px 1fr}}
+  .steppers{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .steppers .control{padding:4px 8px}
+  .steppers .btn{padding:4px 10px}
+  #draw-svg .col{cursor:ns-resize}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bar Graph Builder</h1>
+  <p>Class VI · Data Handling · Bar Graph — draw bars from a table with a scale, then read a bar graph.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" aria-label="Part">
+    <button class="tab" role="tab" id="tab-draw" data-part="draw" aria-selected="true">1. Draw a bar graph<small>From a table, with a scale</small></button>
+    <button class="tab" role="tab" id="tab-read" data-part="read" aria-selected="false">2. Read a bar graph<small>Most, least, difference, total</small></button>
+  </div>
+  <section id="part-draw">
+
+    <div class="card">
+      <h2>Draw a bar graph from a table</h2>
+      <p class="muted">A survey asked students what they like to do in their free time. Choose a scale, then drag each bar (or use + and −) to the right height.</p>
+      <div class="controls">
+        <div class="control"><label for="scale">Scale: 1 unit =</label><select id="scale"><option value="5">5 students</option><option value="10">10 students</option></select></div>
+        <button class="btn secondary" id="new-survey">🎲 New survey</button>
+        <button class="btn" id="check-bars">Check my graph</button>
+      </div>
+      <div class="bar-wrap">
+        <table class="obs" id="survey-table" style="max-width:260px"></table>
+        <div class="stage"><svg id="draw-svg" viewBox="0 0 520 330" aria-label="Bar graph to draw"></svg></div>
+      </div>
+      <div class="steppers" id="steppers"></div>
+      <p class="feedback" id="bars-feedback"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="b-q"></p>
+        <div class="choices" id="b-choices"></div>
+        <p class="feedback" id="b-feedback"></p>
+        <button class="btn" id="b-reveal" disabled>Show that bar</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Bar height = number ÷ scale. All bars have the same width and equal gaps, and the scale is written on the graph.</p>
+        <p class="muted">With 1 unit = 5 students, 45 students need a bar 45 ÷ 5 = 9 units tall and 5 students only 1 unit. A bigger scale (1 unit = 10) makes all bars shorter.</p>
+      </div>
+    </div>
+  </section>
+  <section id="part-read" hidden>
+
+    <div class="card">
+      <h2>Read a bar graph</h2>
+      <p class="muted">The graph shows how many shirts a shop sold each day. Read the scale carefully before you answer.</p>
+      <div class="controls"><button class="btn secondary" id="new-read">🎲 New graph</button><button class="btn secondary" id="show-values">Show values on bars</button></div>
+      <div class="stage"><svg id="read-svg" viewBox="0 0 520 330" aria-label="Bar graph to read"></svg></div>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="r-q"></p>
+        <div class="choices" id="r-choices"></div>
+        <p class="feedback" id="r-feedback"></p>
+        <button class="btn" id="r-reveal" disabled>Show the values</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">To read a bar: go from the top of the bar across to the scale. The tallest bar is the most, the shortest is the least.</p>
+        <p class="muted">"How many more" means subtract: tallest − shortest. "Altogether" means add all the bars.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-part">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✏️ Make a survey bar graph (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>The survey table follows the Telangana SCERT Class VI SA-II paper (April 2024). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const pick = arr => arr[randInt(0, arr.length-1)];
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const gcd = (a,b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a,b] = [b, a % b]; } return a; };
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  // Four different choices, the answer first (shuffled later).
+  function uniqueChoices(answer, others){
+    const out = [String(answer)];
+    for (const o of others){ const s = String(o); if (!out.includes(s)) out.push(s); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  // A "Predict first" card: the reveal button stays off until a prediction is chosen.
+  function predict(box, options, right, onChoose){
+    box.replaceChildren();
+    options.forEach(([key, text]) => {
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = text; b.dataset.key = key;
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === String(right)) x.classList.add('right'); });
+        if (String(key) !== String(right)) b.classList.add('wrong');
+        onChoose(String(key) === String(right));
+      });
+      box.append(b);
+    });
+  }
+  function setFeedback(el, text, ok){ el.textContent = text; el.className = 'feedback' + (ok === true ? ' ok' : ok === false ? ' no' : ''); }
+  const params = new URLSearchParams(location.search);
+  const intParam = (name, lo, hi, def) => { const v = parseInt(params.get(name), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+
+  const PARTS = [{"id": "draw", "short": "drawing a bar graph"}, {"id": "read", "short": "reading a bar graph"}];
+
+  // ---------- data and helpers (pure, testable) ----------
+  const SURVEYS = [
+    {title: 'Free-time activity (120 students)', cats: ['Playing', 'Reading', 'Watching TV', 'Music', 'Painting'], vals: [45, 20, 25, 15, 5]},
+    {title: 'Favourite fruit (100 students)', cats: ['Mango', 'Banana', 'Apple', 'Guava', 'Grapes'], vals: [35, 20, 15, 10, 20]},
+    {title: 'How students come to school (90)', cats: ['Walk', 'Cycle', 'Bus', 'Auto', 'Car'], vals: [30, 25, 20, 10, 5]},
+    {title: 'Favourite sport (110 students)', cats: ['Cricket', 'Kabaddi', 'Football', 'Kho-kho', 'Chess'], vals: [40, 15, 25, 20, 10]}
+  ];
+  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const units = (v, scale) => v / scale;
+
+  const state = {part:'draw', survey:0, scale:5, heights:[], drawChecked:false, focus:0,
+    read:{vals:[], scale:10, q:null}, valuesShown:false, answered:0, correct:0};
+  state.survey = intParam('survey', 1, SURVEYS.length, 1) - 1;
+  if (params.get('scale') === '10') state.scale = 10;
+
+  // ---------- chart drawing ----------
+  const X0 = 60, Y0 = 290, W = 440, H = 260;
+  function axes(svg, cats, maxUnits, scale, yLabel){
+    const step = H / maxUnits;
+    for (let u = 0; u <= maxUnits; u++){
+      const y = Y0 - u * step;
+      svg.append(svgEl('line', {x1: X0, y1: y, x2: X0 + W, y2: y, stroke: u ? '#e5e7eb' : '#1f2937', 'stroke-width': u ? 1 : 2}));
+      if (maxUnits <= 14 || u % 2 === 0) svg.append(svgEl('text', {x: X0 - 8, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#374151'}, u * scale));
+    }
+    svg.append(svgEl('line', {x1: X0, y1: Y0, x2: X0, y2: Y0 - H - 6, stroke: '#1f2937', 'stroke-width': 2}));
+    const bw = W / cats.length;
+    cats.forEach((c, i) => svg.append(svgEl('text', {x: X0 + bw * i + bw / 2, y: Y0 + 18, 'text-anchor': 'middle', 'font-size': cats.length > 5 ? 12 : 11, fill: '#1f2937'}, c)));
+    svg.append(svgEl('text', {x: 14, y: 20, 'font-size': 11, fill: '#6b7280'}, yLabel));
+    svg.append(svgEl('text', {x: X0 + W, y: 20, 'text-anchor': 'end', 'font-size': 11, fill: '#b45309', 'font-weight': 700}, `Scale: 1 unit = ${scale}`));
+    return {step, bw};
+  }
+
+  // ---------- Part 1: draw ----------
+  const maxUnitsFor = s => Math.max(...SURVEYS[state.survey].vals) / s + 2;
+  function drawBars(){
+    const S = SURVEYS[state.survey], svg = $('draw-svg'); svg.replaceChildren();
+    $('scale').value = String(state.scale);
+    $('survey-table').innerHTML = `<thead><tr><th>${S.title.split(' (')[0]}</th><th>Students</th></tr></thead><tbody>${S.cats.map((c, i) => `<tr><td>${c}</td><td>${S.vals[i]}</td></tr>`).join('')}</tbody>`;
+    const M = maxUnitsFor(state.scale), {step, bw} = axes(svg, S.cats, M, state.scale, 'Number of students');
+    S.cats.forEach((c, i) => {
+      const h = state.heights[i], x = X0 + bw * i + bw * 0.2;
+      const right = h === units(S.vals[i], state.scale);
+      svg.append(svgEl('rect', {x: X0 + bw * i, y: Y0 - H, width: bw, height: H, fill: 'transparent', 'data-i': i, class: 'col'}));
+      if (h > 0) svg.append(svgEl('rect', {x, y: Y0 - h * step, width: bw * 0.6, height: h * step, fill: state.drawChecked ? (right ? '#34d399' : '#fb7185') : '#60a5fa', stroke: '#1e3a8a', 'pointer-events': 'none'}));
+    });
+    $('steppers').innerHTML = S.cats.map((c, i) => `<span class="control"><b>${c}</b><button class="btn secondary" data-i="${i}" data-d="-1" aria-label="Lower ${c}">−</button><output>${state.heights[i]}</output><button class="btn secondary" data-i="${i}" data-d="1" aria-label="Raise ${c}">+</button></span>`).join('');
+  }
+  function setHeight(i, h){ state.heights[i] = Math.max(0, Math.min(maxUnitsFor(state.scale), h)); state.drawChecked = false; setFeedback($('bars-feedback'), ''); drawBars(); }
+  let dragI = null;
+  function heightFromEvent(e){ const svg = $('draw-svg'), r = svg.getBoundingClientRect(), y = (e.clientY - r.top) * 330 / r.height; return Math.round((Y0 - y) / (H / maxUnitsFor(state.scale))); }
+  $('draw-svg').addEventListener('pointerdown', e => { const c = e.target.closest('.col'); if (!c) return; dragI = Number(c.dataset.i); setHeight(dragI, heightFromEvent(e)); e.preventDefault(); });
+  $('draw-svg').addEventListener('pointermove', e => { if (dragI !== null) setHeight(dragI, heightFromEvent(e)); });
+  window.addEventListener('pointerup', () => { dragI = null; });
+  $('steppers').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = Number(b.dataset.i); setHeight(i, state.heights[i] + Number(b.dataset.d)); });
+  $('scale').addEventListener('change', e => { state.scale = Number(e.target.value); resetDraw(); });
+  $('new-survey').addEventListener('click', () => { state.survey = (state.survey + 1) % SURVEYS.length; resetDraw(); });
+  $('check-bars').addEventListener('click', () => {
+    const S = SURVEYS[state.survey]; state.drawChecked = true; drawBars();
+    const wrong = S.cats.filter((c, i) => state.heights[i] !== units(S.vals[i], state.scale));
+    setFeedback($('bars-feedback'), wrong.length ? `Not yet: check ${wrong.join(', ')} (red). Height = students ÷ ${state.scale}.` : '✓ All bars are correct! Your bar graph matches the table.', !wrong.length);
+  });
+  function drawPredict(){
+    const S = SURVEYS[state.survey], i = randInt(0, S.cats.length - 1), u = units(S.vals[i], state.scale); state.focus = i;
+    $('b-q').textContent = `Scale 1 unit = ${state.scale} students. How many units tall is the bar for ${S.cats[i]} (${S.vals[i]} students)?`;
+    const opts = uniqueChoices(`${u} units`, [`${S.vals[i]} units`, `${u + 1} units`, `${S.vals[i] / 2} units`, `${u * 2} units`, `${Math.max(1, u - 1)} units`]);
+    predict($('b-choices'), shuffle(opts).map(o => [o, o]), `${u} units`, ok => { setFeedback($('b-feedback'), ok ? 'Good prediction! Show the bar to check.' : 'Let us draw that bar and see.', ok); $('b-reveal').disabled = false; });
+    setFeedback($('b-feedback'), ''); $('b-reveal').disabled = true; $('b-reveal').textContent = 'Show that bar';
+  }
+  function resetDraw(){ state.heights = SURVEYS[state.survey].cats.map(() => 0); state.drawChecked = false; setFeedback($('bars-feedback'), ''); drawBars(); drawPredict(); }
+  $('b-reveal').addEventListener('click', () => {
+    const S = SURVEYS[state.survey], i = state.focus, u = units(S.vals[i], state.scale); setHeight(i, u);
+    setFeedback($('b-feedback'), `${S.vals[i]} ÷ ${state.scale} = ${u}, so the bar for ${S.cats[i]} is ${u} units tall. Now draw the others.`, true);
+    $('b-reveal').textContent = '✓ Shown'; $('b-reveal').disabled = true;
+  });
+
+  // ---------- Part 2: read ----------
+  function drawRead(){
+    const svg = $('read-svg'); svg.replaceChildren();
+    const {vals, scale} = state.read, M = Math.max(...vals) / scale + 1, {step, bw} = axes(svg, DAYS, M, scale, 'Shirts sold');
+    vals.forEach((v, i) => {
+      svg.append(svgEl('rect', {x: X0 + bw * i + bw * 0.2, y: Y0 - v / scale * step, width: bw * 0.6, height: v / scale * step, fill: '#a78bfa', stroke: '#4c1d95'}));
+      if (state.valuesShown) svg.append(svgEl('text', {x: X0 + bw * i + bw / 2, y: Y0 - v / scale * step - 5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#4c1d95'}, v));
+    });
+    $('show-values').textContent = state.valuesShown ? 'Hide values' : 'Show values on bars';
+  }
+  function readQuestion(vals){
+    const mx = Math.max(...vals), mn = Math.min(...vals), iMax = vals.indexOf(mx), iMin = vals.indexOf(mn), tot = vals.reduce((a, b) => a + b, 0);
+    return pick([
+      {q: 'On which day were the most shirts sold?', a: DAYS[iMax], o: DAYS.filter((d, i) => i !== iMax)},
+      {q: 'On which day were the fewest shirts sold?', a: DAYS[iMin], o: DAYS.filter((d, i) => i !== iMin)},
+      {q: `How many more shirts were sold on ${DAYS[iMax]} than on ${DAYS[iMin]}?`, a: String(mx - mn), o: [mx + mn, mx, mn, mx - mn + 10].map(String)},
+      {q: `How many shirts were sold on ${DAYS[2]}?`, a: String(vals[2]), o: [vals[2] / 10, vals[2] + 10, vals[2] - 10, vals[3]].map(String)},
+      {q: 'How many shirts were sold altogether in the week?', a: String(tot), o: [tot - 10, tot + 10, mx * 6, tot / 10].map(String)}
+    ]);
+  }
+  function resetRead(){
+    let vals; do { vals = DAYS.map(() => randInt(1, 9) * 10); } while (new Set(vals).size < 4 || vals.filter(v => v === Math.max(...vals)).length > 1 || vals.filter(v => v === Math.min(...vals)).length > 1);
+    state.read = {vals, scale: 10, q: readQuestion(vals)}; state.valuesShown = false; drawRead();
+    const {q, a, o} = state.read.q; $('r-q').textContent = q;
+    predict($('r-choices'), shuffle(uniqueChoices(a, o)).map(x => [x, x]), a, ok => { setFeedback($('r-feedback'), ok ? 'Good reading! Show the values to check.' : 'Let us show the values and check.', ok); $('r-reveal').disabled = false; });
+    setFeedback($('r-feedback'), ''); $('r-reveal').disabled = true; $('r-reveal').textContent = 'Show the values';
+  }
+  $('new-read').addEventListener('click', resetRead);
+  $('show-values').addEventListener('click', () => { state.valuesShown = !state.valuesShown; drawRead(); });
+  $('r-reveal').addEventListener('click', () => { state.valuesShown = true; drawRead(); setFeedback($('r-feedback'), `Answer: ${state.read.q.a}. Values: ${state.read.vals.map((v, i) => DAYS[i] + ' ' + v).join(', ')}.`, true); $('r-reveal').textContent = '✓ Shown'; $('r-reveal').disabled = true; });
+
+  // ---------- question banks ----------
+  const BANK = {
+    draw: [
+      () => { const s = pick([2, 5, 10]), v = s * randInt(2, 9); return {prompt:`Scale: 1 unit = ${s} students. How tall is the bar for ${v} students?`, answer:`${v / s} units`, choices:uniqueChoices(`${v / s} units`, [`${v} units`, `${v / s + 1} units`, `${v * s} units`]), explain:`${v} ÷ ${s} = ${v / s} units.`}; },
+      () => { const s = pick([5, 10, 20]), u = randInt(2, 9); return {prompt:`Scale: 1 unit = ${s}. A bar is ${u} units tall. What number does it show?`, answer:String(u * s), choices:uniqueChoices(u * s, [u, u + s, u * s + s]), explain:`${u} × ${s} = ${u * s}.`}; },
+      () => ({prompt:'The biggest number in a table is 450. Which scale makes the bars fit on a page best?', answer:'1 unit = 50', choices:['1 unit = 50','1 unit = 1','1 unit = 2','1 unit = 1000'], explain:'450 ÷ 50 = 9 units: tall enough to read, short enough to fit. 1 unit = 1 would need 450 units.'}),
+      () => ({prompt:'In a bar graph, which must be the same for all bars?', answer:'The width of the bars', choices:['The width of the bars','The height of the bars','The colour of the numbers','The number of students'], explain:'Only the height changes with the number. All bars have the same width and equal gaps.'})
+    ],
+    read: [
+      () => { const v = DAYS.map(() => randInt(2, 9) * 10), i = randInt(0, 5); return {prompt:`Bars (scale 1 unit = 10): ${DAYS.map((d, k) => `${d} ${v[k] / 10} units`).join(', ')}. How many were sold on ${DAYS[i]}?`, answer:String(v[i]), choices:uniqueChoices(v[i], [v[i] / 10, v[i] + 10, v[i] * 2]), explain:`${v[i] / 10} units × 10 = ${v[i]}.`}; },
+      () => { const a = randInt(4, 9) * 10, b = randInt(1, 3) * 10; return {prompt:`A bar for Monday shows ${a} and a bar for Tuesday shows ${b}. How many more on Monday?`, answer:String(a - b), choices:uniqueChoices(a - b, [a + b, a, b]), explain:`How many more means subtract: ${a} − ${b} = ${a - b}.`}; },
+      () => ({prompt:'In a bar graph of marks, which student scored the most?', answer:'The one with the tallest bar', choices:['The one with the tallest bar','The one with the widest bar','The first bar','The last bar'], explain:'Taller bar means a bigger number.'}),
+      () => { const v = [randInt(2, 6) * 10, randInt(2, 6) * 10, randInt(2, 6) * 10]; const t = v[0] + v[1] + v[2]; return {prompt:`Three bars show ${v.join(', ')}. What is the total?`, answer:String(t), choices:uniqueChoices(t, [t - 10, t + 10, Math.max(...v)]), explain:`Altogether means add: ${v.join(' + ')} = ${t}.`}; }
+    ]
+  };
+
+  const OFFLINE = {
+    draw: {title:'Survey and bar graph', materials:'Graph paper, a ruler, a pencil and colour pencils.',
+      steps:['Ask 20 to 30 classmates one question, for example "Which is your favourite fruit?". Make tally marks.',
+        'Write the totals in the table.', 'Choose a scale so that the biggest bar fits (for example 1 cm = 2 students).',
+        'Draw the axes, write the scale, and draw the bars with equal width and equal gaps.', 'Write two things your bar graph shows.'],
+      head:['Choice','Tally marks','Number','Bar height (units)'], rows:6},
+    read: {title:'Read a bar graph from a newspaper', materials:'A bar graph from a newspaper, textbook or this worksheet, a pencil.',
+      steps:['Find a bar graph. Write its title and its scale.', 'Read the value of each bar by going across to the scale.',
+        'Which bar is the tallest? Which is the shortest?', 'Find the difference between the tallest and the shortest bar.', 'Make up one question about the graph for a friend.'],
+      head:['Bar','Height (units)','Value'], rows:6}
+  };
+  const ON_PART = {draw: resetDraw, read: resetRead};
+  const EXPOSE = {SURVEYS, units, setHeight};
+  function INIT(){ resetDraw(); }
+
+
+  // ---------- practice questions ----------
+  function makeQuestions(part){
+    return shuffle(BANK[part]).slice(0, 3).map(f => { const q = f(); q.answer = String(q.answer); q.choices = shuffle(q.choices.map(String)); return q; });
+  }
+  function renderQuestions(){
+    state.answered = 0; state.correct = 0; updateScore();
+    const box = $('questions'); box.replaceChildren();
+    makeQuestions(state.part).forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => {
+          choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); });
+          const ok = ch === q.answer; if (!ok) b.classList.add('wrong');
+          setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
+          state.answered++; if (ok) state.correct++; updateScore();
+        });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+    });
+  }
+  function updateScore(){ $('score').textContent = state.answered ? `— ${state.correct} / ${state.answered}` : ''; }
+
+  // ---------- offline activity and worksheet ----------
+  function renderOffline(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">${O.note || 'The printed worksheet has the steps and this table.'}</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:O.rows || 5}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${O.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p><ol style="font-size:10.5pt;margin:0 0 3mm;padding-left:6mm">${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${O.print ? O.print() : ''}
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching parts ----------
+  const PART_IDS = PARTS.map(p => p.id);
+  function setPart(part){
+    if (!PART_IDS.includes(part)) part = PART_IDS[0];
+    state.part = part;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
+    PART_IDS.forEach(id => { $('part-' + id).hidden = id !== part; });
+    const i = PART_IDS.indexOf(part), nx = PARTS[(i + 1) % PARTS.length];
+    $('next-part').hidden = PARTS.length < 2;
+    $('next-part').textContent = i < PARTS.length - 1 ? `Next: ${nx.short} →` : `↺ Back to ${nx.short}`;
+    if (ON_PART[part]) ON_PART[part]();
+    renderQuestions(); renderOffline();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
+  $('new-questions').addEventListener('click', renderQuestions);
+  $('next-part').addEventListener('click', () => { const i = PART_IDS.indexOf(state.part); setPart(PART_IDS[(i + 1) % PART_IDS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  window.__barGraphBuilder = Object.assign({makeQuestions, state, setPart}, EXPOSE);
+  INIT();
+  setPart((params.get('part') || '').toLowerCase());
+})();
+</script>
+</body>
+</html>
