@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lines and Circle Lab — Basic Geometrical Ideas</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-geometry-basic-geometrical-ideas-lines-and-circle-lab",
+  "order": 405,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Geometry",
+  "subtopic": "Basic Geometrical Ideas",
+  "title": "Lines and Circle Lab — Basic Geometrical Ideas",
+  "description": "Tap points to draw and name line segments, rays and lines, count the segments made by points on a line, then drag a point around a circle to show its radius, diameter, chord, arc, sector and segment. Predict before each reveal, practise with checked questions, and find segments in the classroom and draw a circle with a compass using a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "part=lines&points=4",
+  "supported_url_parameters": {
+    "part": {
+      "type": "string",
+      "default": "lines",
+      "values": [
+        "lines",
+        "circle"
+      ],
+      "behavior": "Opens lines and rays or parts of a circle."
+    },
+    "points": {
+      "type": "integer",
+      "default": 4,
+      "min": 2,
+      "max": 6,
+      "behavior": "Points on the line for counting segments."
+    },
+    "radius": {
+      "type": "integer",
+      "default": 4,
+      "min": 2,
+      "max": 6,
+      "behavior": "Radius of the circle in cm."
+    }
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:140px}
+  .control input[type=number]{width:5.5em;font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .control output{min-width:2.5em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:.95rem}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{display:flex;justify-content:center;overflow:hidden}
+  .stage svg{width:100%;max-width:640px;height:auto;touch-action:none;user-select:none}
+  .readout{font-size:1.05rem;font-weight:700;margin:8px 0 0;min-height:1.5em;text-align:center}
+  .challenge{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  [hidden]{display:none!important}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+    #print-sheet svg{max-width:100%}
+  }
+
+  .tool.on{background:var(--accent);color:#fff}
+  .parts label{display:inline-flex;gap:6px;align-items:center;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:600;cursor:pointer}
+  #circle-svg .handle{cursor:grab}
+  .stage #circle-svg{max-width:440px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lines and Circle Lab</h1>
+  <p>Class VI · Geometry · Basic Geometrical Ideas — draw line segments, rays and lines, and find the parts of a circle.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" aria-label="Part">
+    <button class="tab" role="tab" id="tab-lines" data-part="lines" aria-selected="true">1. Segments, rays and lines<small>Draw and name them</small></button>
+    <button class="tab" role="tab" id="tab-circle" data-part="circle" aria-selected="false">2. Parts of a circle<small>Radius, diameter, chord, arc</small></button>
+  </div>
+  <section id="part-lines">
+
+    <div class="card">
+      <h2>Draw and name line segments, rays and lines</h2>
+      <p class="muted">Choose a tool, then tap two points. A line segment stops at both points, a ray goes on forever in one direction, a line goes on forever both ways.</p>
+      <div class="controls">
+        <button class="btn secondary tool on" data-tool="segment">Line segment ●—●</button>
+        <button class="btn secondary tool" data-tool="ray">Ray ●—▶</button>
+        <button class="btn secondary tool" data-tool="line">Line ◀—▶</button>
+        <button class="btn secondary" id="undo">Undo</button>
+        <button class="btn secondary" id="clear-draw">Clear</button>
+      </div>
+      <div class="stage"><svg id="draw-svg" viewBox="0 0 640 300" aria-label="Points to join"></svg></div>
+      <p class="readout" id="draw-read"></p>
+      <p class="muted" id="draw-list" style="text-align:center"></p>
+    </div>
+    <div class="card">
+      <h3>Count line segments on a line</h3>
+      <div class="controls"><div class="control"><label for="pts">Points on the line</label><input type="range" id="pts" min="2" max="6" value="4"><output id="pts-out">4</output></div></div>
+      <div class="stage"><svg id="count-svg" viewBox="0 0 640 180" aria-label="Points on a line"></svg></div>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="g-q"></p>
+        <div class="choices" id="g-choices"></div>
+        <p class="feedback" id="g-feedback"></p>
+        <button class="btn" id="g-reveal" disabled>Draw every segment</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">A line segment has two end points and a fixed length. A ray has one end point. A line has no end points.</p>
+        <p class="muted">Examples of line segments in a classroom: an edge of the blackboard, an edge of a door, a tube light. A ray: light from a torch. Name a ray from its end point: ray OA starts at O.</p>
+      </div>
+    </div>
+  </section>
+  <section id="part-circle" hidden>
+
+    <div class="card">
+      <h2>Parts of a circle</h2>
+      <p class="muted">Drag point P around the circle (or use the slider). Turn on each part to see where it is.</p>
+      <div class="controls">
+        <div class="control"><label for="rad">Radius</label><input type="range" id="rad" min="2" max="6" value="4"><output id="rad-out">4 cm</output></div>
+        <div class="control"><label for="ang">P at</label><input type="range" id="ang" min="0" max="359" value="40"><output id="ang-out">40°</output></div>
+      </div>
+      <div class="controls parts" id="parts">
+        <label><input type="checkbox" value="radius" checked> Radius OP</label>
+        <label><input type="checkbox" value="diameter"> Diameter</label>
+        <label><input type="checkbox" value="chord"> Chord</label>
+        <label><input type="checkbox" value="arc"> Arc</label>
+        <label><input type="checkbox" value="sector"> Sector</label>
+        <label><input type="checkbox" value="segment"> Segment</label>
+      </div>
+      <div class="stage"><svg id="circle-svg" viewBox="0 0 400 320" aria-label="Circle with its parts"></svg></div>
+      <p class="readout" id="circle-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="c-q"></p>
+        <div class="choices" id="c-choices"></div>
+        <p class="feedback" id="c-feedback"></p>
+        <button class="btn" id="c-reveal" disabled>Show it</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Radius: centre to the circle. Diameter: a chord through the centre = 2 × radius. Chord: joins two points of the circle. Arc: part of the circle.</p>
+        <p class="muted">The diameter is the longest chord. A sector is between two radii and an arc; a segment is between a chord and an arc.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-part">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✏️ Find and draw them on paper (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Questions follow the Telangana SCERT Class VI SA-II paper (April 2024). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const pick = arr => arr[randInt(0, arr.length-1)];
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const gcd = (a,b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a,b] = [b, a % b]; } return a; };
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  // Four different choices, the answer first (shuffled later).
+  function uniqueChoices(answer, others){
+    const out = [String(answer)];
+    for (const o of others){ const s = String(o); if (!out.includes(s)) out.push(s); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  // A "Predict first" card: the reveal button stays off until a prediction is chosen.
+  function predict(box, options, right, onChoose){
+    box.replaceChildren();
+    options.forEach(([key, text]) => {
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = text; b.dataset.key = key;
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === String(right)) x.classList.add('right'); });
+        if (String(key) !== String(right)) b.classList.add('wrong');
+        onChoose(String(key) === String(right));
+      });
+      box.append(b);
+    });
+  }
+  function setFeedback(el, text, ok){ el.textContent = text; el.className = 'feedback' + (ok === true ? ' ok' : ok === false ? ' no' : ''); }
+  const params = new URLSearchParams(location.search);
+  const intParam = (name, lo, hi, def) => { const v = parseInt(params.get(name), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+
+  const PARTS = [{"id": "lines", "short": "segments, rays and lines"}, {"id": "circle", "short": "parts of a circle"}];
+
+  // ---------- helpers (pure, testable) ----------
+  const segmentsOn = n => n * (n - 1) / 2;
+  function figureName(tool, a, b){ return tool === 'segment' ? `line segment ${a}${b}` : tool === 'ray' ? `ray ${a}${b}` : `line ${a}${b}`; }
+  const POINTS = {A: [110, 70], B: [520, 60], C: [560, 240], D: [90, 230], O: [320, 150]};
+  const COLS = ['#2563eb', '#e11d48', '#16a34a', '#9333ea', '#d97706', '#0891b2', '#be123c', '#4d7c0f', '#7c3aed', '#b45309', '#0f766e', '#c026d3', '#1d4ed8', '#15803d', '#a16207'];
+
+  const state = {part:'lines', tool:'segment', first:null, drawn:[], pts:intParam('points',2,6,4), allShown:false,
+    r:intParam('radius',2,6,4), ang:40, on:new Set(['radius']), cq:null, answered:0, correct:0};
+
+  // ---------- Part 1: draw ----------
+  function extend(p, q, both){ const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), k = 900 / L; return [both ? [p[0] - dx * k, p[1] - dy * k] : p, [q[0] + dx * k, q[1] + dy * k]]; }
+  function drawDraw(){
+    const svg = $('draw-svg'); svg.replaceChildren();
+    const defs = svgEl('defs', {}); const mk = svgEl('marker', {id: 'arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse'}); mk.append(svgEl('path', {d: 'M0 0 L10 5 L0 10 z', fill: '#1f2937'})); defs.append(mk); svg.append(defs);
+    svg.append(svgEl('rect', {x: 0, y: 0, width: 640, height: 300, fill: 'none'}));
+    state.drawn.forEach(({tool, a, b}, i) => {
+      const p = POINTS[a], q = POINTS[b], col = COLS[i % COLS.length];
+      let [s, e] = tool === 'segment' ? [p, q] : extend(p, q, tool === 'line');
+      // keep arrows inside the picture: clip the long line to the box
+      const clip = ([x, y], [x0, y0]) => { let t = 1; const dx = x - x0, dy = y - y0; if (x < 8) t = Math.min(t, (8 - x0) / dx); if (x > 632) t = Math.min(t, (632 - x0) / dx); if (y < 8) t = Math.min(t, (8 - y0) / dy); if (y > 292) t = Math.min(t, (292 - y0) / dy); return [x0 + dx * t, y0 + dy * t]; };
+      if (tool !== 'segment'){ e = clip(e, q); if (tool === 'line') s = clip(s, p); }
+      svg.append(svgEl('line', {x1: s[0], y1: s[1], x2: e[0], y2: e[1], stroke: col, 'stroke-width': 3, 'marker-end': tool === 'segment' ? '' : 'url(#arrow)', 'marker-start': tool === 'line' ? 'url(#arrow)' : ''}));
+    });
+    for (const [name, [x, y]] of Object.entries(POINTS)){
+      svg.append(svgEl('circle', {cx: x, cy: y, r: state.first === name ? 11 : 7, fill: state.first === name ? '#f59e0b' : '#1f2937', class: 'pt', 'data-p': name}));
+      svg.append(svgEl('text', {x: x + 12, y: y - 10, 'font-size': 18, 'font-weight': 700, fill: '#1f2937', 'pointer-events': 'none'}, name));
+    }
+    document.querySelectorAll('.tool').forEach(t => t.classList.toggle('on', t.dataset.tool === state.tool));
+    const last = state.drawn[state.drawn.length - 1];
+    $('draw-read').textContent = state.first ? `Now tap the second point (from ${state.first}).` : last ? `You drew ${figureName(last.tool, last.a, last.b)}${last.tool === 'segment' ? ': it has 2 end points and can be measured.' : last.tool === 'ray' ? `: it starts at ${last.a} and never ends.` : ': it has no end points.'}` : 'Tap a point to start.';
+    const count = t => state.drawn.filter(d => d.tool === t).length;
+    $('draw-list').textContent = state.drawn.length ? `Segments: ${count('segment')} · Rays: ${count('ray')} · Lines: ${count('line')} — ${state.drawn.map(d => figureName(d.tool, d.a, d.b)).join(', ')}` : '';
+  }
+  $('draw-svg').addEventListener('click', e => {
+    const r = $('draw-svg').getBoundingClientRect(), x = (e.clientX - r.left) * 640 / r.width, y = (e.clientY - r.top) * 300 / r.height;
+    let best = null, bd = 30; for (const [n, [px, py]] of Object.entries(POINTS)){ const d = Math.hypot(px - x, py - y); if (d < bd){ bd = d; best = n; } }
+    if (!best) return;
+    if (!state.first) state.first = best;
+    else if (best !== state.first){ state.drawn.push({tool: state.tool, a: state.first, b: best}); state.first = null; }
+    else state.first = null;
+    drawDraw();
+  });
+  document.querySelectorAll('.tool').forEach(t => t.addEventListener('click', () => { state.tool = t.dataset.tool; state.first = null; drawDraw(); }));
+  $('undo').addEventListener('click', () => { state.drawn.pop(); state.first = null; drawDraw(); });
+  $('clear-draw').addEventListener('click', () => { state.drawn = []; state.first = null; drawDraw(); });
+
+  // ---------- count segments on a line ----------
+  const LETTERS = 'PQRSTU';
+  function drawCount(){
+    const svg = $('count-svg'); svg.replaceChildren(); const n = state.pts;
+    $('pts').value = n; $('pts-out').textContent = n;
+    const xs = Array.from({length: n}, (_, i) => 60 + i * 520 / (n - 1));
+    svg.append(svgEl('line', {x1: 40, y1: 40, x2: 600, y2: 40, stroke: '#9ca3af', 'stroke-width': 2}));
+    if (state.allShown){ let k = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++){ const y = 62 + k * (110 / Math.max(1, segmentsOn(n))); svg.append(svgEl('line', {x1: xs[i], y1: y, x2: xs[j], y2: y, stroke: COLS[k % COLS.length], 'stroke-width': 3})); svg.append(svgEl('text', {x: xs[j] + 6, y: y + 4, 'font-size': 10, fill: COLS[k % COLS.length]}, LETTERS[i] + LETTERS[j])); k++; } }
+    xs.forEach((x, i) => { svg.append(svgEl('circle', {cx: x, cy: 40, r: 6, fill: '#1f2937'})); svg.append(svgEl('text', {x, y: 25, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700}, LETTERS[i])); });
+  }
+  $('pts').addEventListener('input', e => { state.pts = Number(e.target.value); state.allShown = false; drawCount(); linesPredict(); });
+  function linesPredict(){
+    const n = state.pts, right = segmentsOn(n);
+    $('g-q').textContent = `There are ${n} points on a line. How many line segments can you name using them?`;
+    const opts = uniqueChoices(right, [n - 1, n, n * (n - 1), right + 1, right - 1].filter(x => x > 0));
+    predict($('g-choices'), opts.map(Number).sort((a, b) => a - b).map(o => [o, o]), right, ok => { setFeedback($('g-feedback'), ok ? 'Good prediction! Draw every segment to check.' : 'Let us draw every segment and count.', ok); $('g-reveal').disabled = false; });
+    setFeedback($('g-feedback'), ''); $('g-reveal').disabled = true; $('g-reveal').textContent = 'Draw every segment';
+  }
+  function resetLines(){ state.first = null; state.allShown = false; drawDraw(); drawCount(); linesPredict(); }
+  $('g-reveal').addEventListener('click', () => { state.allShown = true; drawCount(); const n = state.pts; setFeedback($('g-feedback'), `${n} points give ${segmentsOn(n)} segments: ${Array.from({length: n - 1}, (_, i) => n - 1 - i).join(' + ')} = ${segmentsOn(n)}.`, true); $('g-reveal').textContent = '✓ Drawn'; $('g-reveal').disabled = true; });
+
+  // ---------- Part 2: circle ----------
+  const CX = 200, CY = 160;
+  const scale = () => 120 / 6 * 1.2;
+  function pAt(deg, R){ const t = -deg * Math.PI / 180; return [CX + R * Math.cos(t), CY + R * Math.sin(t)]; }
+  function drawCircle(){
+    const svg = $('circle-svg'); svg.replaceChildren();
+    const R = state.r * scale(), on = state.on, a = state.ang, P = pAt(a, R), Q = pAt(a + 110, R), Pd = pAt(a + 180, R);
+    $('rad').value = state.r; $('rad-out').textContent = state.r + ' cm'; $('ang').value = a; $('ang-out').textContent = a + '°';
+    document.querySelectorAll('#parts input').forEach(c => { c.checked = on.has(c.value); });
+    const arcPath = (u, v) => `M${u[0]} ${u[1]} A${R} ${R} 0 0 0 ${v[0]} ${v[1]}`;
+    if (on.has('sector')) svg.append(svgEl('path', {d: `M${CX} ${CY} L${P[0]} ${P[1]} ${arcPath(P, Q).slice(arcPath(P, Q).indexOf('A'))} Z`, fill: 'rgba(250,204,21,.45)', stroke: 'none'}));
+    if (on.has('segment')){ const S1 = pAt(a + 200, R), S2 = pAt(a + 290, R); svg.append(svgEl('path', {d: `${arcPath(S1, S2)} Z`, fill: 'rgba(167,139,250,.45)', stroke: '#7c3aed', 'stroke-width': 1.5})); }
+    svg.append(svgEl('circle', {cx: CX, cy: CY, r: R, fill: 'none', stroke: '#1f2937', 'stroke-width': 2.5, class: 'rim'}));
+    if (on.has('arc')) svg.append(svgEl('path', {d: arcPath(P, Q), fill: 'none', stroke: '#ea580c', 'stroke-width': 6}));
+    if (on.has('chord')) svg.append(svgEl('line', {x1: P[0], y1: P[1], x2: Q[0], y2: Q[1], stroke: '#0891b2', 'stroke-width': 3}));
+    if (on.has('diameter')) svg.append(svgEl('line', {x1: P[0], y1: P[1], x2: Pd[0], y2: Pd[1], stroke: '#e11d48', 'stroke-width': 3}));
+    if (on.has('radius')) svg.append(svgEl('line', {x1: CX, y1: CY, x2: P[0], y2: P[1], stroke: '#2563eb', 'stroke-width': 4}));
+    const label = (pt, t, col) => svg.append(svgEl('text', {x: pt[0] + (pt[0] >= CX ? 8 : -20), y: pt[1] + (pt[1] >= CY ? 18 : -8), 'font-size': 16, 'font-weight': 700, fill: col}, t));
+    svg.append(svgEl('circle', {cx: CX, cy: CY, r: 4, fill: '#1f2937'})); svg.append(svgEl('text', {x: CX + 6, y: CY + 18, 'font-size': 15, 'font-weight': 700}, 'O'));
+    svg.append(svgEl('circle', {cx: P[0], cy: P[1], r: 9, fill: '#f59e0b', stroke: '#1f2937', class: 'handle'})); label(P, 'P', '#b45309');
+    if (on.has('chord') || on.has('arc') || on.has('sector')){ svg.append(svgEl('circle', {cx: Q[0], cy: Q[1], r: 5, fill: '#1f2937'})); label(Q, 'Q', '#1f2937'); }
+    if (on.has('diameter')){ svg.append(svgEl('circle', {cx: Pd[0], cy: Pd[1], r: 5, fill: '#1f2937'})); label(Pd, "P'", '#1f2937'); }
+    const chordLen = Math.round(2 * state.r * Math.sin(110 / 2 * Math.PI / 180) * 10) / 10;
+    const bits = [];
+    if (on.has('radius')) bits.push(`radius OP = ${state.r} cm`);
+    if (on.has('diameter')) bits.push(`diameter PP' = 2 × ${state.r} = ${2 * state.r} cm`);
+    if (on.has('chord')) bits.push(`chord PQ ≈ ${chordLen} cm (shorter than the diameter)`);
+    if (on.has('arc')) bits.push('arc PQ (orange)');
+    if (on.has('sector')) bits.push('sector OPQ (yellow)');
+    if (on.has('segment')) bits.push('a segment (purple)');
+    $('circle-read').textContent = bits.length ? bits.join(' · ') : 'Turn on a part of the circle.';
+  }
+  let dragging = false;
+  function angFromEvent(e){ const r = $('circle-svg').getBoundingClientRect(), x = (e.clientX - r.left) * 400 / r.width - CX, y = (e.clientY - r.top) * 320 / r.height - CY; return Math.round((Math.atan2(-y, x) * 180 / Math.PI + 360) % 360); }
+  $('circle-svg').addEventListener('pointerdown', e => { if (!e.target.closest('.handle, .rim')) return; dragging = true; state.ang = angFromEvent(e); drawCircle(); e.preventDefault(); });
+  $('circle-svg').addEventListener('pointermove', e => { if (dragging){ state.ang = angFromEvent(e); drawCircle(); } });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  $('rad').addEventListener('input', e => { state.r = Number(e.target.value); drawCircle(); });
+  $('ang').addEventListener('input', e => { state.ang = Number(e.target.value); drawCircle(); });
+  $('parts').addEventListener('change', e => { const v = e.target.value; if (e.target.checked) state.on.add(v); else state.on.delete(v); drawCircle(); });
+  const CQS = [
+    {q: 'Diameter of a circle is how many times its radius?', a: '2 times', o: ['1 time', '3 times', 'Half'], show: ['radius', 'diameter']},
+    {q: 'Which is the longest chord of a circle?', a: 'The diameter', o: ['A radius', 'Any short chord', 'An arc'], show: ['chord', 'diameter']},
+    {q: 'The part of the circle between P and Q (not a straight line) is called', a: 'An arc', o: ['A chord', 'A radius', 'A sector'], show: ['arc']},
+    {q: 'The region between two radii and an arc is called', a: 'A sector', o: ['A segment', 'A chord', 'A diameter'], show: ['sector', 'radius']}
+  ];
+  function circlePredict(){
+    const C = pick(CQS); state.cq = C;
+    $('c-q').textContent = C.q;
+    predict($('c-choices'), shuffle([C.a, ...C.o]).map(o => [o, o]), C.a, ok => { setFeedback($('c-feedback'), ok ? 'Good prediction! Show it on the circle.' : 'Let us show it on the circle.', ok); $('c-reveal').disabled = false; });
+    setFeedback($('c-feedback'), ''); $('c-reveal').disabled = true; $('c-reveal').textContent = 'Show it';
+  }
+  function resetCircle(){ drawCircle(); circlePredict(); }
+  $('c-reveal').addEventListener('click', () => { state.on = new Set(state.cq.show); drawCircle(); setFeedback($('c-feedback'), `${state.cq.a}. ${$('circle-read').textContent}.`, true); $('c-reveal').textContent = '✓ Shown'; $('c-reveal').disabled = true; });
+
+  // ---------- question banks ----------
+  const BANK = {
+    lines: [
+      () => ({prompt:'Which of these is an example of a line segment in your classroom?', answer:'An edge of the blackboard', choices:['An edge of the blackboard','A ray of sunlight','A railway track that never ends','A point on the wall'], explain:'An edge has two end points and a length you can measure, so it is a line segment.'}),
+      () => ({prompt:'How many end points does a ray have?', answer:'1', choices:['1','0','2','Many'], explain:'A ray starts at one end point and goes on forever in one direction.'}),
+      () => ({prompt:'Which one can be measured?', answer:'A line segment', choices:['A line segment','A ray','A line','All of them'], explain:'Only a line segment has two ends, so only it has a fixed length.'}),
+      () => { const n = randInt(3, 6); return {prompt:`How many line segments can be named using ${n} points on a line?`, answer:String(segmentsOn(n)), choices:uniqueChoices(segmentsOn(n), [n - 1, n, n * (n - 1)]), explain:`${Array.from({length: n - 1}, (_, i) => n - 1 - i).join(' + ')} = ${segmentsOn(n)}.`}; },
+      () => ({prompt:'Ray OA and ray AO are', answer:'Different rays', choices:['Different rays','The same ray','Both line segments','Both lines'], explain:'Ray OA starts at O and goes through A; ray AO starts at A and goes the other way.'}),
+      () => ({prompt:'Two different lines can meet in at most', answer:'1 point', choices:['1 point','2 points','3 points','Many points'], explain:'Two different straight lines cross at only one point (if they meet at all).'})
+    ],
+    circle: [
+      () => { const r = randInt(3, 15); return {prompt:`The radius of a circle is ${r} cm. What is its diameter?`, answer:`${2 * r} cm`, choices:uniqueChoices(`${2 * r} cm`, [`${r} cm`, `${r / 2} cm`, `${r * r} cm`]), explain:`Diameter = 2 × radius = 2 × ${r} = ${2 * r} cm.`}; },
+      () => { const d = 2 * randInt(3, 12); return {prompt:`The diameter of a circle is ${d} cm. What is its radius?`, answer:`${d / 2} cm`, choices:uniqueChoices(`${d / 2} cm`, [`${2 * d} cm`, `${d} cm`, `${d - 2} cm`]), explain:`Radius = diameter ÷ 2 = ${d / 2} cm.`}; },
+      () => ({prompt:'A line segment joining any two points on a circle is a', answer:'Chord', choices:['Chord','Radius','Arc','Sector'], explain:'A chord joins two points on the circle. If it passes through the centre, it is a diameter.'}),
+      () => ({prompt:'All radii of a circle are', answer:'Equal in length', choices:['Equal in length','Different lengths','Longer than the diameter','Curved'], explain:'Every point of a circle is the same distance from the centre.'}),
+      () => ({prompt:'Diameter of a circle is how many times its radius?', answer:'2', choices:['2','1','3','4'], explain:'A diameter is made of two radii in a straight line.'})
+    ]
+  };
+
+  const OFFLINE = {
+    lines: {title:'Line segments around us', materials:'A ruler, a pencil, a torch (optional).',
+      steps:['Find five line segments in your classroom (edges of a book, desk, door, blackboard). Measure each with a ruler.', 'Shine a torch on a wall: the light shows the idea of a ray.',
+        'On paper, mark points P, Q, R, S on a straight line. Name every line segment you can see.', 'Count them. Try again with 5 points.', 'Write your findings in the table.'],
+      head:['Object','Segment, ray or line?','Length (cm)'], rows:6},
+    circle: {title:'Draw a circle and its parts', materials:'A compass, a ruler, coloured pencils, a bangle or bottle cap.',
+      steps:['Draw a circle with radius 4 cm using a compass. Mark the centre O.', 'Draw a radius OP in blue. Measure it.',
+        'Draw a diameter through O in red. Measure it: is it 2 × radius?', 'Draw a chord in green. Shade a sector in yellow and a segment in purple.', 'Fold a paper circle in half: the fold is a diameter. Fold again: where do the folds meet?'],
+      head:['Part','Colour','Length (cm)'], rows:5,
+      print: () => '<svg viewBox="0 0 300 220" width="80mm"><circle cx="150" cy="110" r="90" fill="none" stroke="#000" stroke-width="1.5"/><circle cx="150" cy="110" r="2.5"/><text x="156" y="124" font-size="14">O</text></svg>'}
+  };
+  const ON_PART = {lines: resetLines, circle: resetCircle};
+  const EXPOSE = {segmentsOn, figureName};
+  function INIT(){}
+
+
+  // ---------- practice questions ----------
+  function makeQuestions(part){
+    return shuffle(BANK[part]).slice(0, 3).map(f => { const q = f(); q.answer = String(q.answer); q.choices = shuffle(q.choices.map(String)); return q; });
+  }
+  function renderQuestions(){
+    state.answered = 0; state.correct = 0; updateScore();
+    const box = $('questions'); box.replaceChildren();
+    makeQuestions(state.part).forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => {
+          choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); });
+          const ok = ch === q.answer; if (!ok) b.classList.add('wrong');
+          setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
+          state.answered++; if (ok) state.correct++; updateScore();
+        });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+    });
+  }
+  function updateScore(){ $('score').textContent = state.answered ? `— ${state.correct} / ${state.answered}` : ''; }
+
+  // ---------- offline activity and worksheet ----------
+  function renderOffline(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">${O.note || 'The printed worksheet has the steps and this table.'}</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:O.rows || 5}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${O.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p><ol style="font-size:10.5pt;margin:0 0 3mm;padding-left:6mm">${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${O.print ? O.print() : ''}
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching parts ----------
+  const PART_IDS = PARTS.map(p => p.id);
+  function setPart(part){
+    if (!PART_IDS.includes(part)) part = PART_IDS[0];
+    state.part = part;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
+    PART_IDS.forEach(id => { $('part-' + id).hidden = id !== part; });
+    const i = PART_IDS.indexOf(part), nx = PARTS[(i + 1) % PARTS.length];
+    $('next-part').hidden = PARTS.length < 2;
+    $('next-part').textContent = i < PARTS.length - 1 ? `Next: ${nx.short} →` : `↺ Back to ${nx.short}`;
+    if (ON_PART[part]) ON_PART[part]();
+    renderQuestions(); renderOffline();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
+  $('new-questions').addEventListener('click', renderQuestions);
+  $('next-part').addEventListener('click', () => { const i = PART_IDS.indexOf(state.part); setPart(PART_IDS[(i + 1) % PART_IDS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  window.__linesCircleLab = Object.assign({makeQuestions, state, setPart}, EXPOSE);
+  INIT();
+  setPart((params.get('part') || '').toLowerCase());
+})();
+</script>
+</body>
+</html>
