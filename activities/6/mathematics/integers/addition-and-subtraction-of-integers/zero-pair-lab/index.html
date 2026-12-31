@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero Pair Lab — Addition and Subtraction of Integers</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-integers-addition-and-subtraction-of-integers-zero-pair-lab",
+  "order": 415,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Integers",
+  "subtopic": "Addition and Subtraction of Integers",
+  "title": "Zero Pair Lab — Addition and Subtraction of Integers",
+  "description": "Use blue squares for +1 and red squares for −1. Join two groups and remove zero pairs to add integers, or take squares away, adding zero pairs when needed, to subtract. Predict before each reveal, practise with checked questions, and do the same activity with paper squares using a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "operation=add&a=5&b=-3",
+  "supported_url_parameters": {
+    "operation": {"type": "string", "default": "add", "values": ["add", "subtract"], "behavior": "Opens addition or subtraction."},
+    "a": {"type": "integer", "default": 5, "min": -9, "max": 9, "behavior": "First integer."},
+    "b": {"type": "integer", "default": -3, "min": -9, "max": 9, "behavior": "Second integer (added or subtracted)."}
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .key{display:flex;gap:16px;flex-wrap:wrap;font-weight:600;margin:4px 0 0}
+  .key span{display:inline-flex;align-items:center;gap:6px}
+  .sq{display:inline-block;width:18px;height:18px;border-radius:4px;color:#fff;font-size:13px;line-height:18px;text-align:center}
+  .sq.b{background:#3b82f6} .sq.r{background:#f43f5e}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:140px}
+  .control output{min-width:2.2em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{width:100%;border:1px solid var(--line);border-radius:12px;background:#fcfcff;display:block}
+  .equation{font-size:1.2rem;font-weight:700;text-align:center;margin:10px 0 0;min-height:1.6em}
+  .equation .g{color:var(--green)}
+  ol.steps{margin:8px 0 0;padding-left:22px;min-height:1.5em}
+  ol.steps li{margin:3px 0}
+  .predict{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    .p-squares{display:grid;grid-template-columns:repeat(9,18mm);gap:0;margin:2mm 0 5mm;width:max-content}
+    .p-squares span{width:18mm;height:18mm;border:0.3mm dashed #555;display:flex;align-items:center;justify-content:center;font-size:20pt;font-weight:bold}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Zero Pair Lab</h1>
+  <p>Class VI · Integers · Addition and Subtraction of Integers — try it on screen, then do it with paper squares.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" aria-label="Operation">
+    <button class="tab" role="tab" id="tab-add" data-op="add" aria-selected="true">1. Add integers<small>Join two groups, remove zero pairs</small></button>
+    <button class="tab" role="tab" id="tab-subtract" data-op="subtract" aria-selected="false">2. Subtract integers<small>Take away, add zero pairs if needed</small></button>
+  </div>
+
+  <section class="card" aria-live="polite">
+    <h2 id="lab-title"></h2>
+    <p class="muted" id="lab-intro"></p>
+    <p class="key"><span><i class="sq b">+</i> blue square = +1</span><span><i class="sq r">−</i> red square = −1</span><span><i class="sq b">+</i><i class="sq r">−</i> one blue + one red = 0 (a zero pair)</span></p>
+    <div class="controls" id="controls"></div>
+    <svg class="stage" id="stage" viewBox="0 0 880 300" role="img" aria-labelledby="lab-title"></svg>
+    <p class="equation" id="equation"></p>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <div class="two">
+    <section class="card predict">
+      <h3>🤔 Predict first</h3>
+      <p id="predict-q"></p>
+      <div class="choices" id="predict-choices"></div>
+      <p class="feedback" id="predict-feedback"></p>
+      <button class="btn" id="reveal-btn"></button>
+    </section>
+    <section class="card">
+      <h3>What did we find?</h3>
+      <p class="rule" id="rule"></p>
+      <p class="muted" id="rule-more"></p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-op">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✂️ Do it with paper squares (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Based on the activities for adding and subtracting integers in the NCERT Laboratory Manual (Mathematics, Upper Primary). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const OPS = ['add','subtract'];
+  const LIM = [-9, 9];
+  const state = {op:'add', a:5, b:-3, revealed:false, predicted:false, answered:0, correct:0};
+  const $ = id => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const clamp = v => Math.min(LIM[1], Math.max(LIM[0], v));
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  // Integers are written with a real minus sign; negatives in a sum are bracketed.
+  const num = n => n < 0 ? `−${-n}` : `${n}`;
+  const term = n => n < 0 ? `(−${-n})` : `${n}`;
+  const later = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
+
+  // ---------- URL parameters ----------
+  const params = new URLSearchParams(location.search);
+  const alias = {add:'add', addition:'add', subtract:'subtract', subtraction:'subtract'};
+  if (alias[(params.get('operation')||'').toLowerCase()]) state.op = alias[params.get('operation').toLowerCase()];
+  for (const k of ['a','b']) { const n = parseInt(params.get(k),10); if (Number.isFinite(n)) state[k] = clamp(n); }
+
+  // ---------- the maths behind the squares (pure, testable) ----------
+  function squaresFor(n){ return {blue: Math.max(n,0), red: Math.max(-n,0)}; }
+  function planAdd(a, b){
+    const A = squaresFor(a), B = squaresFor(b);
+    const blue = A.blue + B.blue, red = A.red + B.red;
+    const pairs = Math.min(blue, red);
+    return {blue, red, pairs, leftBlue: blue - pairs, leftRed: red - pairs, result: a + b};
+  }
+  function planSubtract(a, b){
+    const start = squaresFor(a);
+    const colour = b >= 0 ? 'blue' : 'red';
+    const need = Math.abs(b);
+    const added = Math.max(0, need - start[colour]);
+    const blue = start.blue + added, red = start.red + added;
+    const leftBlue = blue - (colour === 'blue' ? need : 0);
+    const leftRed = red - (colour === 'red' ? need : 0);
+    return {start, colour, need, added, blue, red, leftBlue, leftRed, result: a - b};
+  }
+
+  // ---------- drawing ----------
+  function svg(name, attrs, text){
+    const n = document.createElementNS(NS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function stage(h){ const s = $('stage'); s.replaceChildren(); s.setAttribute('viewBox', `0 0 880 ${h}`); return s; }
+  const SZ = 34, GAP = 8;
+  function square(x, y, colour, opts = {}){
+    const g = svg('g', {class: 'sq-token'});
+    g.append(svg('rect', {x, y, width:SZ, height:SZ, rx:6, fill: colour==='blue' ? '#3b82f6' : '#f43f5e', stroke: opts.dashed ? '#111827' : '#fff', 'stroke-width': opts.dashed ? 2 : 1.5, 'stroke-dasharray': opts.dashed ? '5 3' : 'none'}));
+    g.append(svg('text', {x:x+SZ/2, y:y+SZ/2+7, 'text-anchor':'middle', 'font-size':20, 'font-weight':700, fill:'#fff'}, colour==='blue' ? '+' : '−'));
+    if (opts.crossed){
+      const cross = svg('g', {class:'cross'});
+      cross.append(svg('rect', {x:x-2, y:y-2, width:SZ+4, height:SZ+4, rx:7, fill:'#fff', opacity:.55}));
+      cross.append(svg('line', {x1:x+4, y1:y+4, x2:x+SZ-4, y2:y+SZ-4, stroke:'#111827', 'stroke-width':3}));
+      cross.append(svg('line', {x1:x+SZ-4, y1:y+4, x2:x+4, y2:y+SZ-4, stroke:'#111827', 'stroke-width':3}));
+      cross.style.opacity = 0; cross.style.transition = 'opacity .5s';
+      later(() => { cross.style.opacity = 1; });
+      g.append(cross);
+    }
+    return g;
+  }
+  function label(s, x, y, text, fill = '#374151', size = 15, anchor = 'middle'){ s.append(svg('text', {x, y, 'text-anchor':anchor, 'font-size':size, 'font-weight':700, fill}, text)); }
+  function group(s, n, x, y, title){
+    const {blue, red} = squaresFor(n);
+    label(s, x, y - 12, title, '#374151', 15, 'start');
+    const count = blue + red;
+    if (!count) { label(s, x, y + 24, '(no squares)', '#6b7280', 14, 'start'); return; }
+    for (let i = 0; i < count; i++) s.append(square(x + (i % 9) * (SZ + 4), y + Math.floor(i / 9) * (SZ + 4), i < blue ? 'blue' : 'red'));
+  }
+
+  function drawAdd(){
+    const {a, b, revealed} = state;
+    const p = planAdd(a, b);
+    if (!revealed){
+      const s = stage(170);
+      group(s, a, 30, 60, `First number ${num(a)}`);
+      label(s, 440, 85, '+', '#374151', 30);
+      group(s, b, 480, 60, `Second number ${num(b)}`);
+      $('equation').innerHTML = `${term(a)} + ${term(b)} = ?`;
+      $('steps').innerHTML = '';
+      return;
+    }
+    const s = stage(230);
+    label(s, 30, 34, 'All the squares together, blue on top and red below:', '#374151', 15, 'start');
+    const x0 = 120;
+    label(s, 30, 92, 'blue (+1)', '#2563eb', 14, 'start');
+    label(s, 30, 150, 'red (−1)', '#e11d48', 14, 'start');
+    for (let i = 0; i < p.blue; i++) s.append(square(x0 + i * (SZ + GAP), 70, 'blue', {crossed: i < p.pairs}));
+    for (let i = 0; i < p.red; i++) s.append(square(x0 + i * (SZ + GAP), 128, 'red', {crossed: i < p.pairs}));
+    label(s, 440, 210, p.pairs ? `${p.pairs} zero pair${p.pairs>1?'s':''} crossed out. Left: ${p.leftBlue ? p.leftBlue + ' blue' : p.leftRed ? p.leftRed + ' red' : 'nothing'} → ${num(p.result)}` : `No zero pairs to remove → ${num(p.result)}`, '#16a34a', 16);
+    $('equation').innerHTML = `${term(a)} + ${term(b)} = <span class="g">${num(p.result)}</span>`;
+    $('steps').innerHTML = [
+      `Show ${num(a)} with ${a ? (a > 0 ? a + ' blue' : -a + ' red') : 'no'} square${Math.abs(a)===1?'':'s'} and ${num(b)} with ${b ? (b > 0 ? b + ' blue' : -b + ' red') : 'no'} square${Math.abs(b)===1?'':'s'}.`,
+      `Put them together: ${p.blue} blue and ${p.red} red.`,
+      p.pairs ? `Each blue and red pair makes 0. Cross out ${p.pairs} zero pair${p.pairs>1?'s':''}.` : 'There are no blue and red pairs to cross out.',
+      `What is left gives the answer: ${num(p.result)}.`
+    ].map(t => `<li>${t}</li>`).join('');
+  }
+
+  function drawSubtract(){
+    const {a, b, revealed} = state;
+    const p = planSubtract(a, b);
+    const s = stage(revealed ? 250 : 200);
+    label(s, 30, 34, revealed ? `Start with ${num(a)}${p.added ? `, add ${p.added} zero pair${p.added>1?'s':''} (dashed)` : ''}, then take away ${p.need} ${p.colour} square${p.need===1?'':'s'}:` : `Start with ${num(a)}. We must take away ${num(b)}, that is ${p.need} ${p.colour} square${p.need===1?'':'s'}.`, '#374151', 15, 'start');
+    const x0 = 120;
+    label(s, 30, 92, 'blue (+1)', '#2563eb', 14, 'start');
+    label(s, 30, 150, 'red (−1)', '#e11d48', 14, 'start');
+    const shownBlue = revealed ? p.blue : p.start.blue, shownRed = revealed ? p.red : p.start.red;
+    // The squares taken away are the last ones of that colour, so the dashed zero pairs are used first when needed.
+    const takeFrom = (colour, i, total) => revealed && colour === p.colour && i >= total - p.need;
+    for (let i = 0; i < shownBlue; i++) s.append(square(x0 + i * (SZ + GAP), 70, 'blue', {dashed: i >= p.start.blue, crossed: takeFrom('blue', i, shownBlue)}));
+    for (let i = 0; i < shownRed; i++) s.append(square(x0 + i * (SZ + GAP), 128, 'red', {dashed: i >= p.start.red, crossed: takeFrom('red', i, shownRed)}));
+    if (!shownBlue && !shownRed) label(s, x0, 120, '(no squares)', '#6b7280', 14, 'start');
+    if (revealed) label(s, 440, 228, `Left: ${p.leftBlue} blue and ${p.leftRed} red → ${num(p.result)}`, '#16a34a', 16);
+    else if (p.need > p.start[p.colour]) label(s, 440, 186, `Only ${p.start[p.colour]} ${p.colour} square${p.start[p.colour]===1?'':'s'} here. How can we take away ${p.need}?`, '#b45309', 15);
+    $('equation').innerHTML = revealed ? `${term(a)} − ${term(b)} = <span class="g">${num(p.result)}</span>` : `${term(a)} − ${term(b)} = ?`;
+    $('steps').innerHTML = !revealed ? '' : [
+      `Show ${num(a)}: ${p.start.blue} blue and ${p.start.red} red.`,
+      p.added ? `We need ${p.need} ${p.colour} squares but have only ${p.start[p.colour]}. Add ${p.added} zero pair${p.added>1?'s':''} (one blue + one red each). This adds 0, so the number does not change.` : `There are enough ${p.colour} squares, so no zero pairs are needed.`,
+      `Take away ${p.need} ${p.colour} square${p.need===1?'':'s'}.`,
+      `Left: ${p.leftBlue} blue and ${p.leftRed} red, which is ${num(p.result)}.`
+    ].map(t => `<li>${t}</li>`).join('');
+  }
+  const DRAW = {add: drawAdd, subtract: drawSubtract};
+
+  // ---------- content ----------
+  const CONTENT = {
+    add: {
+      title: 'Add integers with zero pairs',
+      intro: 'Show each number with squares, put the two groups together, and cross out every blue and red pair. The squares that are left give the sum.',
+      predictQ: s => `What will ${term(s.a)} + ${term(s.b)} be?`,
+      predictAnswer: s => s.a + s.b,
+      predictOthers: s => [s.a - s.b, -(s.a + s.b), Math.abs(s.a) + Math.abs(s.b)],
+      revealLabel: 'Put them together and pair up',
+      rule: 'A blue and a red square cancel each other. To add integers, join the squares and remove zero pairs; what is left is the answer.',
+      more: 'Two positives give a bigger positive, two negatives give a bigger negative, and a positive with a negative leaves the colour that had more squares.'
+    },
+    subtract: {
+      title: 'Subtract integers by taking away',
+      intro: 'Show the first number with squares, then take away the squares for the second number. If there are not enough of that colour, add zero pairs first. Adding a zero pair adds 0, so the number does not change.',
+      predictQ: s => `What will ${term(s.a)} − ${term(s.b)} be?`,
+      predictAnswer: s => s.a - s.b,
+      predictOthers: s => [s.a + s.b, -(s.a - s.b), s.b - s.a + 1],
+      revealLabel: 'Take the squares away',
+      rule: 'Subtracting an integer gives the same answer as adding its opposite: a − b = a + (−b).',
+      more: 'For example 3 − (−2): to take away 2 red squares from 3 blue, add 2 zero pairs first, take away the 2 red, and 5 blue are left. So 3 − (−2) = 3 + 2 = 5.'
+    }
+  };
+
+  // ---------- practice questions (pure, testable) ----------
+  function uniqueChoices(answer, others){
+    const out = [answer];
+    for (const o of others){ if (!out.includes(o)) out.push(o); if (out.length === 4) break; }
+    let k = 1;
+    while (out.length < 4){ const n = Number(answer.replace('−','-')); const t = Number.isFinite(n) ? num(n + k) : answer + k; k++; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  const nz = (lo, hi) => { let n = 0; while (n === 0) n = randInt(lo, hi); return n; };
+  function makeQuestions(op){
+    const bank = {
+      add: [
+        () => { const x = -randInt(2,9), y = randInt(2,9); return {prompt:`${term(x)} + ${y} = ?`, answer:num(x+y), choices:uniqueChoices(num(x+y), [num(-(x+y)), num(y-x), num(x-y)]), explain:`${-x} red and ${y} blue squares make ${Math.min(-x,y)} zero pairs. ${x+y===0 ? 'Nothing is left, so the answer is 0.' : `${Math.abs(x+y)} ${x+y>0?'blue':'red'} square${Math.abs(x+y)===1?' is':'s are'} left, so the answer is ${num(x+y)}.`}`}; },
+        () => { const bl = randInt(3,9), rd = randInt(2,9); const pr = Math.min(bl, rd); return {prompt:`How many zero pairs can you make with ${bl} blue (+1) and ${rd} red (−1) squares?`, answer:String(pr), choices:uniqueChoices(String(pr), [String(Math.max(bl,rd)), String(bl+rd), String(Math.abs(bl-rd)||pr+2)]), explain:`Each zero pair needs one blue and one red, so you can make ${pr} pairs.`}; },
+        () => { const x = randInt(2,6), y = randInt(2,6); return {prompt:`You have ${x} red squares and add ${y} more red squares. Which number do you have now?`, answer:num(-(x+y)), choices:uniqueChoices(num(-(x+y)), [num(x+y), num(y-x)||'1', num(x-y)]), explain:`All ${x+y} squares are red and there is nothing to pair with, so the number is ${num(-(x+y))}.`}; },
+        () => { const x = randInt(2,9); return {prompt:'Which two integers add up to 0?', answer:`${x} and −${x}`, choices:uniqueChoices(`${x} and −${x}`, [`${x} and ${x}`, `−${x} and −${x}`, `${x} and 0`]), explain:`${x} blue and ${x} red squares make ${x} zero pairs, so ${x} + (−${x}) = 0.`}; }
+      ],
+      subtract: [
+        () => { const x = randInt(1,9), y = -randInt(1,9); return {prompt:`${x} − ${term(y)} = ?`, answer:num(x-y), choices:uniqueChoices(num(x-y), [num(x+y), num(-(x-y)), num(y-x+1)]), explain:`Subtracting ${num(y)} is the same as adding ${-y}: ${x} + ${-y} = ${num(x-y)}.`}; },
+        () => { const x = randInt(1,5), y = x + randInt(1,4); return {prompt:`To find ${x} − ${y} with squares, how many zero pairs must you add first?`, answer:String(y-x), choices:uniqueChoices(String(y-x), [String(y), String(x), String(x+y)]), explain:`You need ${y} blue squares to take away but have only ${x}, so add ${y-x} zero pairs. Then ${x} − ${y} = ${num(x-y)}.`}; },
+        () => { const x = -randInt(1,8), y = -randInt(1,8); return {prompt:`${term(x)} − ${term(y)} = ?`, answer:num(x-y), choices:uniqueChoices(num(x-y), [num(x+y), num(-(x+y)), num(-(x-y))]), explain:`Subtracting ${num(y)} is the same as adding ${-y}: ${num(x)} + ${-y} = ${num(x-y)}.`}; },
+        () => { const y = randInt(2,9); return {prompt:`Subtracting −${y} gives the same answer as…`, answer:`adding ${y}`, choices:[`adding ${y}`, `subtracting ${y}`, `adding −${y}`, `multiplying by ${y}`], explain:`Taking away ${y} red squares (after adding zero pairs if needed) leaves ${y} extra blue, so a − (−${y}) = a + ${y}.`}; }
+      ]
+    };
+    return shuffle(bank[op]).slice(0, 3).map(f => { const q = f(); q.choices = shuffle(q.choices); return q; });
+  }
+
+  // ---------- page ----------
+  function renderControls(){
+    const box = $('controls'); box.replaceChildren();
+    const labels = state.op === 'add' ? [['a','First number'],['b','Second number']] : [['a','Start with'],['b','Take away']];
+    for (const [k, text] of labels){
+      const wrap = document.createElement('div'); wrap.className = 'control';
+      wrap.innerHTML = `<label for="ctl-${k}">${text}</label><input type="range" id="ctl-${k}" min="${LIM[0]}" max="${LIM[1]}" value="${state[k]}"><output id="ctl-${k}-out">${num(state[k])}</output>`;
+      wrap.querySelector('input').addEventListener('input', e => {
+        state[k] = Number(e.target.value); $(`ctl-${k}-out`).textContent = num(state[k]);
+        state.revealed = false; state.predicted = false; renderPredict(); DRAW[state.op]();
+      });
+      box.append(wrap);
+    }
+    const btn = document.createElement('button'); btn.className = 'btn secondary'; btn.textContent = '🎲 New numbers';
+    btn.addEventListener('click', () => {
+      state.a = nz(-9, 9); state.b = nz(-9, 9);
+      if (state.op === 'subtract' && Math.random() < 0.6){ // show the zero-pair case more often
+        state.b = state.a >= 0 ? -randInt(1,6) : randInt(1,6);
+      }
+      state.revealed = false; state.predicted = false; renderControls(); renderPredict(); DRAW[state.op]();
+    });
+    box.append(btn);
+  }
+
+  function renderPredict(){
+    const C = CONTENT[state.op];
+    $('predict-q').textContent = C.predictQ(state);
+    const answer = num(C.predictAnswer(state));
+    const choices = shuffle(uniqueChoices(answer, C.predictOthers(state).map(num)).slice(0, 3));
+    if (!choices.includes(answer)) choices[0] = answer;
+    const box = $('predict-choices'); box.replaceChildren();
+    $('predict-feedback').textContent = ''; $('predict-feedback').className = 'feedback';
+    for (const ch of choices){
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+      b.addEventListener('click', () => {
+        state.predicted = true;
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === answer) x.classList.add('right'); });
+        const ok = ch === answer; if (!ok) b.classList.add('wrong');
+        $('predict-feedback').textContent = ok ? 'Good prediction! Now check it with the squares.' : 'Let us check with the squares and see.';
+        $('predict-feedback').className = 'feedback ' + (ok ? 'ok' : 'no');
+        $('reveal-btn').disabled = false;
+      });
+      box.append(b);
+    }
+    const r = $('reveal-btn');
+    r.textContent = C.revealLabel; r.disabled = true;
+  }
+
+  function renderQuestions(){
+    state.answered = 0; state.correct = 0; updateScore();
+    const box = $('questions'); box.replaceChildren();
+    makeQuestions(state.op).forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => {
+          choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); });
+          const ok = ch === q.answer; if (!ok) b.classList.add('wrong');
+          fb.textContent = (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain; fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+          state.answered++; if (ok) state.correct++; updateScore();
+        });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+    });
+  }
+  function updateScore(){ $('score').textContent = state.answered ? `— ${state.correct} / ${state.answered}` : ''; }
+
+  // ---------- offline activity ----------
+  const OFFLINE = {
+    add: {
+      materials: 'Square paper in two colours (or white squares coloured blue and red), scissors, glue, a ruler and a pen.',
+      steps: [
+        'Cut about 20 equal squares. Colour half of them blue and write + on them (each is +1). Colour the rest red and write − on them (each is −1).',
+        'To find 5 + (−3), put 5 blue squares in one group and 3 red squares in another.',
+        'Put the two groups together. Place each red square on top of a blue square: each blue and red pair makes 0. Take these zero pairs away.',
+        'Count what is left: 2 blue squares, so 5 + (−3) = 2.',
+        'Try more sums, such as (−4) + 7 and (−2) + (−5), and fill in the table. Paste one example in your notebook.'
+      ],
+      head: ['First number','Second number','Blue squares','Red squares','Zero pairs removed','Answer']
+    },
+    subtract: {
+      materials: 'The same blue (+1) and red (−1) paper squares, a white sheet, glue, a ruler and a pen.',
+      steps: [
+        'To find 3 − (−2), first show 3 with 3 blue squares.',
+        'You must take away 2 red squares, but there are none. Add 2 zero pairs (2 blue + 2 red). This adds 0, so you still have 3.',
+        'Now take away the 2 red squares.',
+        'Count what is left: 5 blue squares, so 3 − (−2) = 5.',
+        'Try more, such as 2 − 5 and (−4) − (−6), and fill in the table. Write a + (−b) next to each answer and check that it matches.'
+      ],
+      head: ['Start with','Take away','Zero pairs added','Squares left','Answer','Same as a + (−b)?']
+    }
+  };
+  function renderOffline(){
+    const O = OFFLINE[state.op];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">The printed worksheet has 18 + squares and 18 − squares to colour and cut, plus this table.</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.op], C = CONTENT[state.op];
+    const sq = '<span>+</span>'.repeat(9) + '<span>−</span>'.repeat(9) + '<span>+</span>'.repeat(9) + '<span>−</span>'.repeat(9);
+    const rows = Array.from({length:4}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${C.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p>
+      <p>Colour the + squares blue and the − squares red, then cut them out along the dashed lines.</p>
+      <div class="p-squares">${sq}</div>
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching ----------
+  function setOp(op){
+    state.op = op; state.revealed = false; state.predicted = false;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.op === op)));
+    const C = CONTENT[op];
+    $('lab-title').textContent = C.title;
+    $('lab-intro').textContent = C.intro;
+    $('rule').textContent = C.rule;
+    $('rule-more').textContent = C.more;
+    $('next-op').textContent = op === 'add' ? 'Next: subtract integers →' : '↺ Back to adding integers';
+    renderControls(); renderPredict(); DRAW[op](); renderQuestions(); renderOffline();
+  }
+
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setOp(t.dataset.op)));
+  $('reveal-btn').addEventListener('click', () => {
+    state.revealed = true; DRAW[state.op]();
+    $('reveal-btn').textContent = '↺ Show it again';
+  });
+  $('new-questions').addEventListener('click', renderQuestions);
+  $('next-op').addEventListener('click', () => { setOp(OPS[(OPS.indexOf(state.op) + 1) % OPS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  window.__zeroPairLab = {makeQuestions, planAdd, planSubtract, state, setOp};
+  setOp(state.op);
+})();
+</script>
+</body>
+</html>
