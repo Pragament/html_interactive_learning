@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Unit Lab — Unitary Method</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-ratio-and-proportion-unitary-method-one-unit-lab",
+  "order": 455,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Ratio and Proportion",
+  "subtopic": "Unitary Method",
+  "title": "One Unit Lab — Unitary Method",
+  "description": "Find the cost of one pen by dividing, then the cost of many by multiplying, and find the distance a vehicle covers in more hours on a number line, in kilometres or metres. Predict before each reveal, practise with checked questions, and try it with real prices and a walking test using a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "part=cost&pens=5&price=15&need=8",
+  "supported_url_parameters": {
+    "part": {
+      "type": "string",
+      "default": "cost",
+      "values": [
+        "cost",
+        "distance"
+      ],
+      "behavior": "Opens the cost problem or the distance problem."
+    },
+    "pens": {
+      "type": "integer",
+      "default": 5,
+      "min": 2,
+      "max": 10,
+      "behavior": "Number of pens whose total cost is given."
+    },
+    "price": {
+      "type": "integer",
+      "default": 15,
+      "min": 2,
+      "max": 40,
+      "behavior": "Price of one pen in rupees."
+    },
+    "need": {
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "max": 12,
+      "behavior": "Number of pens to find the cost of."
+    },
+    "vehicle": {
+      "type": "string",
+      "default": "helicopter",
+      "values": [
+        "helicopter",
+        "train",
+        "bus",
+        "cycle"
+      ],
+      "behavior": "Vehicle in the distance problem."
+    },
+    "hours": {
+      "type": "integer",
+      "default": 6,
+      "min": 1,
+      "max": 10,
+      "behavior": "Hours to find the distance for."
+    }
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:140px}
+  .control input[type=number]{width:5.5em;font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .control output{min-width:2.5em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:.95rem}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{display:flex;justify-content:center;overflow:hidden}
+  .stage svg{width:100%;max-width:640px;height:auto;touch-action:none;user-select:none}
+  .readout{font-size:1.05rem;font-weight:700;margin:8px 0 0;min-height:1.5em;text-align:center}
+  .challenge{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  [hidden]{display:none!important}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+    #print-sheet svg{max-width:100%}
+  }
+
+  .control select{font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>One Unit Lab</h1>
+  <p>Class VI · Ratio and Proportion · Unitary Method — find the value of one, then the value of many.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" aria-label="Part">
+    <button class="tab" role="tab" id="tab-cost" data-part="cost" aria-selected="true">1. Cost of many<small>Find one, then many</small></button>
+    <button class="tab" role="tab" id="tab-distance" data-part="distance" aria-selected="false">2. Distance in more hours<small>Same speed, more time</small></button>
+  </div>
+  <section id="part-cost">
+
+    <div class="card">
+      <h2>Find the cost of one, then of many</h2>
+      <p class="muted">Some pens cost a total amount. First find the cost of one pen (divide), then the cost of as many pens as you need (multiply).</p>
+      <div class="controls">
+        <div class="control"><label for="n-have">Pens</label><input type="range" id="n-have" min="2" max="10" value="5"><output id="n-have-out">5</output></div>
+        <div class="control"><label for="unit-price">Total cost ₹</label><input type="range" id="unit-price" min="2" max="40" value="15"><output id="unit-price-out">75</output></div>
+        <div class="control"><label for="n-want">Pens needed</label><input type="range" id="n-want" min="1" max="12" value="8"><output id="n-want-out">8</output></div>
+        <button class="btn secondary" id="new-cost">🎲 New problem</button>
+      </div>
+      <div class="stage"><svg id="cost-svg" viewBox="0 0 640 250" aria-label="Pens and their cost"></svg></div>
+      <p class="readout" id="cost-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="c-q"></p>
+        <div class="choices" id="c-choices"></div>
+        <p class="feedback" id="c-feedback"></p>
+        <button class="btn" id="c-reveal" disabled>Find one, then many</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Unitary method: first find the value of ONE (divide), then the value of MANY (multiply).</p>
+        <p class="muted">5 pens cost ₹75. One pen costs 75 ÷ 5 = ₹15. So 8 pens cost 8 × 15 = ₹120.</p>
+      </div>
+    </div>
+  </section>
+  <section id="part-distance" hidden>
+
+    <div class="card">
+      <h2>Distance covered in more hours</h2>
+      <p class="muted">A vehicle moves at the same speed all the time. Find the distance in 1 hour, then in as many hours as asked. You can also write it in metres (1 km = 1000 m).</p>
+      <div class="controls">
+        <div class="control"><label for="veh">Vehicle</label><select id="veh"><option value="helicopter">Helicopter</option><option value="train">Train</option><option value="bus">Bus</option><option value="cycle">Cycle</option></select></div>
+        <div class="control"><label for="h-given">Given hours</label><input type="range" id="h-given" min="1" max="5" value="1"><output id="h-given-out">1</output></div>
+        <div class="control"><label for="h-ask">Asked hours</label><input type="range" id="h-ask" min="1" max="10" value="6"><output id="h-ask-out">6</output></div>
+        <button class="btn secondary" id="unit-toggle">Show in metres</button>
+      </div>
+      <div class="stage"><svg id="dist-svg" viewBox="0 0 640 220" aria-label="Distance number line"></svg></div>
+      <p class="readout" id="dist-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="d-q"></p>
+        <div class="choices" id="d-choices"></div>
+        <p class="feedback" id="d-feedback"></p>
+        <button class="btn" id="d-reveal" disabled>Mark the hours</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Distance in 1 hour × number of hours = total distance (when the speed stays the same).</p>
+        <p class="muted">A helicopter covers 650 km in 1 hour. In 6 hours it covers 6 × 650 = 3900 km = 3900 × 1000 = 39,00,000 m.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-part">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✏️ Do it in real life (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Questions follow the Telangana SCERT Class VI SA-II paper (April 2024). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const pick = arr => arr[randInt(0, arr.length-1)];
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const gcd = (a,b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a,b] = [b, a % b]; } return a; };
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  // Four different choices, the answer first (shuffled later).
+  function uniqueChoices(answer, others){
+    const out = [String(answer)];
+    for (const o of others){ const s = String(o); if (!out.includes(s)) out.push(s); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  // A "Predict first" card: the reveal button stays off until a prediction is chosen.
+  function predict(box, options, right, onChoose){
+    box.replaceChildren();
+    options.forEach(([key, text]) => {
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = text; b.dataset.key = key;
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === String(right)) x.classList.add('right'); });
+        if (String(key) !== String(right)) b.classList.add('wrong');
+        onChoose(String(key) === String(right));
+      });
+      box.append(b);
+    });
+  }
+  function setFeedback(el, text, ok){ el.textContent = text; el.className = 'feedback' + (ok === true ? ' ok' : ok === false ? ' no' : ''); }
+  const params = new URLSearchParams(location.search);
+  const intParam = (name, lo, hi, def) => { const v = parseInt(params.get(name), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+
+  const PARTS = [{"id": "cost", "short": "cost of many"}, {"id": "distance", "short": "distance and time"}];
+
+  // ---------- helpers (pure, testable) ----------
+  const unitValue = (total, count) => total / count;
+  const manyValue = (total, count, want) => total / count * want;
+  const indian = n => n.toLocaleString('en-IN');
+  const SPEEDS = {helicopter: 650, train: 80, bus: 45, cycle: 12};
+  const ICON = {helicopter: '🚁', train: '🚆', bus: '🚌', cycle: '🚲'};
+
+  const state = {part:'cost', have:intParam('pens',2,10,5), price:intParam('price',2,40,15), want:intParam('need',1,12,8), costShown:false,
+    veh:'helicopter', given:1, ask:intParam('hours',1,10,6), metres:false, distShown:false, answered:0, correct:0};
+  if (SPEEDS[params.get('vehicle')]) state.veh = params.get('vehicle');
+
+  // ---------- Part 1: cost ----------
+  function pen(svg, x, y, col){ svg.append(svgEl('rect', {x, y, width: 12, height: 56, rx: 3, fill: col, stroke: '#1f2937'})); svg.append(svgEl('polygon', {points: `${x},${y + 56} ${x + 12},${y + 56} ${x + 6},${y + 68}`, fill: '#fde68a', stroke: '#1f2937'})); }
+  function drawCost(){
+    const svg = $('cost-svg'); svg.replaceChildren();
+    const {have, price, want, costShown} = state, total = have * price;
+    ['n-have', 'unit-price', 'n-want'].forEach((id, i) => { const v = [have, price, want][i]; $(id).value = v; $(id + '-out').textContent = id === 'unit-price' ? total : v; });
+    const step = Math.min(44, 560 / Math.max(have, want));
+    svg.append(svgEl('text', {x: 20, y: 22, 'font-size': 15, 'font-weight': 700, fill: '#1f2937'}, `${have} pens cost ₹${total}`));
+    for (let i = 0; i < have; i++) pen(svg, 30 + i * step, 32, '#60a5fa');
+    if (costShown){
+      for (let i = 0; i < have; i++) svg.append(svgEl('text', {x: 36 + i * step, y: 118, 'text-anchor': 'middle', 'font-size': 12, fill: '#1f2937'}, `₹${price}`));
+      svg.append(svgEl('text', {x: 20, y: 150, 'font-size': 15, 'font-weight': 700, fill: '#16a34a'}, `${want} pens cost ${want} × ₹${price} = ₹${want * price}`));
+      for (let i = 0; i < want; i++) pen(svg, 30 + i * step, 160, '#34d399');
+      $('cost-read').textContent = `One pen = ₹${total} ÷ ${have} = ₹${price} · ${want} pens = ${want} × ₹${price} = ₹${want * price}`;
+    } else $('cost-read').textContent = `${have} pens cost ₹${total}. What do ${want} pens cost?`;
+  }
+  function costPredict(){
+    const {have, price, want} = state, total = have * price, right = `₹${want * price}`;
+    $('c-q').textContent = `${have} pens cost ₹${total}. How much do ${want} pens cost?`;
+    const opts = uniqueChoices(right, [`₹${total * want}`, `₹${total + want}`, `₹${price}`, `₹${total - have + want}`, `₹${want * price + price}`]);
+    predict($('c-choices'), shuffle(opts).map(o => [o, o]), right, ok => { setFeedback($('c-feedback'), ok ? 'Good prediction! Now find one, then many, to check.' : 'Let us find one first and see.', ok); $('c-reveal').disabled = false; });
+    setFeedback($('c-feedback'), ''); $('c-reveal').disabled = true; $('c-reveal').textContent = 'Find one, then many';
+  }
+  function resetCost(){ state.costShown = false; drawCost(); costPredict(); }
+  [['n-have', 'have'], ['unit-price', 'price'], ['n-want', 'want']].forEach(([id, key]) => $(id).addEventListener('input', e => { state[key] = Number(e.target.value); resetCost(); }));
+  $('new-cost').addEventListener('click', () => { state.have = randInt(2, 10); state.price = randInt(3, 30); do { state.want = randInt(1, 12); } while (state.want === state.have); resetCost(); });
+  $('c-reveal').addEventListener('click', () => { state.costShown = true; drawCost(); setFeedback($('c-feedback'), `Divide: ₹${state.have * state.price} ÷ ${state.have} = ₹${state.price} for one pen. Multiply: ${state.want} × ₹${state.price} = ₹${state.want * state.price}.`, true); $('c-reveal').textContent = '✓ Done'; $('c-reveal').disabled = true; });
+
+  // ---------- Part 2: distance ----------
+  const fmt = km => state.metres ? `${indian(km * 1000)} m` : `${indian(km)} km`;
+  function drawDist(){
+    const svg = $('dist-svg'); svg.replaceChildren();
+    const {veh, given, ask, distShown} = state, speed = SPEEDS[veh], H = Math.max(given, ask), w = 580 / H;
+    $('veh').value = veh; $('h-given').value = given; $('h-given-out').textContent = given; $('h-ask').value = ask; $('h-ask-out').textContent = ask;
+    $('unit-toggle').textContent = state.metres ? 'Show in kilometres' : 'Show in metres';
+    svg.append(svgEl('line', {x1: 30, y1: 110, x2: 30 + H * w, y2: 110, stroke: '#1f2937', 'stroke-width': 3}));
+    for (let h = 0; h <= H; h++){
+      const x = 30 + h * w, mark = h === given || (distShown && h === ask);
+      svg.append(svgEl('line', {x1: x, y1: 100, x2: x, y2: 120, stroke: '#1f2937', 'stroke-width': 2}));
+      svg.append(svgEl('text', {x, y: 140, 'text-anchor': 'middle', 'font-size': 13, fill: '#1f2937'}, `${h} h`));
+      if (h > 0 && (distShown || h === given)) svg.append(svgEl('text', {x: h === H && H > 1 ? x + 10 : x, y: mark ? 88 : 92, 'text-anchor': h === H && H > 1 ? 'end' : 'middle', 'font-size': mark ? 14 : 10, 'font-weight': mark ? 700 : 400, fill: h === ask && distShown ? '#16a34a' : '#2563eb'}, state.metres && !mark ? '' : fmt(speed * h)));
+    }
+    if (distShown) for (let h = 0; h < ask; h++) svg.append(svgEl('path', {d: `M${32 + h * w} 160 q${w / 2 - 2} 26 ${w - 4} 0`, fill: 'none', stroke: '#16a34a', 'stroke-width': 2}));
+    svg.append(svgEl('text', {x: 30 + (distShown ? ask : given) * w, y: 60, 'text-anchor': 'middle', 'font-size': 30}, ICON[veh]));
+    const name = veh[0].toUpperCase() + veh.slice(1);
+    $('dist-read').textContent = distShown ? `In 1 hour: ${fmt(speed * given)} ÷ ${given} = ${fmt(speed)} · In ${ask} hours: ${ask} × ${fmt(speed)} = ${fmt(speed * ask)}`
+      : `${name} covers ${fmt(speed * given)} in ${given} hour${given > 1 ? 's' : ''}. How far in ${ask} hours?`;
+  }
+  function distPredict(){
+    const {veh, given, ask} = state, speed = SPEEDS[veh], right = fmt(speed * ask);
+    $('d-q').textContent = `A ${veh} covers ${fmt(speed * given)} in ${given} hour${given > 1 ? 's' : ''}. How much distance will it cover in ${ask} hours?`;
+    const opts = uniqueChoices(right, [fmt(speed * given * ask), fmt(speed * (ask + 1)), fmt(speed + ask), fmt(speed * given + ask), fmt(speed * ask * 10)]);
+    predict($('d-choices'), shuffle(opts).map(o => [o, o]), right, ok => { setFeedback($('d-feedback'), ok ? 'Good prediction! Mark the hours to check.' : 'Let us mark the hours and see.', ok); $('d-reveal').disabled = false; });
+    setFeedback($('d-feedback'), ''); $('d-reveal').disabled = true; $('d-reveal').textContent = 'Mark the hours';
+  }
+  function resetDist(){ state.distShown = false; drawDist(); distPredict(); }
+  $('veh').addEventListener('change', e => { state.veh = e.target.value; resetDist(); });
+  $('h-given').addEventListener('input', e => { state.given = Number(e.target.value); resetDist(); });
+  $('h-ask').addEventListener('input', e => { state.ask = Number(e.target.value); resetDist(); });
+  $('unit-toggle').addEventListener('click', () => { state.metres = !state.metres; const shown = state.distShown; drawDist(); if (!shown) distPredict(); });
+  $('d-reveal').addEventListener('click', () => { state.distShown = true; drawDist(); const s = SPEEDS[state.veh]; setFeedback($('d-feedback'), `1 hour: ${fmt(s)}. ${state.ask} hours: ${state.ask} × ${fmt(s)} = ${fmt(s * state.ask)}.`, true); $('d-reveal').textContent = '✓ Marked'; $('d-reveal').disabled = true; });
+
+  // ---------- question banks ----------
+  const BANK = {
+    cost: [
+      () => { const n = randInt(3, 9), p = randInt(4, 25), m = randInt(2, 12); return {prompt:`${n} notebooks cost ₹${n * p}. What is the cost of ${m} notebooks?`, answer:`₹${m * p}`, choices:uniqueChoices(`₹${m * p}`, [`₹${n * p * m}`, `₹${n * p + m}`, `₹${p}`, `₹${(m + 1) * p}`]), explain:`One notebook = ₹${n * p} ÷ ${n} = ₹${p}. ${m} notebooks = ${m} × ${p} = ₹${m * p}.`}; },
+      () => { const n = randInt(4, 12), p = randInt(5, 30); return {prompt:`${n} kg of rice cost ₹${n * p}. What is the cost of 1 kg?`, answer:`₹${p}`, choices:uniqueChoices(`₹${p}`, [`₹${n * p * n}`, `₹${n * p - n}`, `₹${p + n}`]), explain:`Divide: ₹${n * p} ÷ ${n} = ₹${p} for 1 kg.`}; },
+      () => { const p = randInt(6, 20), n = randInt(3, 8), money = p * n; return {prompt:`One pencil box costs ₹${p}. How many boxes can you buy with ₹${money}?`, answer:String(n), choices:uniqueChoices(n, [money * p, n + 1, money - p]), explain:`₹${money} ÷ ₹${p} = ${n} boxes.`}; },
+      () => { const n = randInt(3, 6), per = randInt(2, 7), m = randInt(7, 12); return {prompt:`${n} workers paint ${n * per} walls in a day. At the same rate, how many walls do ${m} workers paint in a day?`, answer:String(m * per), choices:uniqueChoices(m * per, [n * per + m, m * n * per, per]), explain:`One worker paints ${n * per} ÷ ${n} = ${per} walls. ${m} workers paint ${m} × ${per} = ${m * per}.`}; }
+    ],
+    distance: [
+      () => { const s = pick([45, 60, 80, 120, 650]), t = randInt(2, 8); return {prompt:`A vehicle covers ${s} km in 1 hour. How much distance will it cover in ${t} hours?`, answer:`${indian(s * t)} km`, choices:uniqueChoices(`${indian(s * t)} km`, [`${s + t} km`, `${indian(s * (t + 1))} km`, `${indian(s * t * 10)} km`]), explain:`${t} × ${s} = ${indian(s * t)} km.`}; },
+      () => { const s = pick([40, 50, 60, 75]), g = randInt(2, 4), t = randInt(5, 9); return {prompt:`A bus covers ${s * g} km in ${g} hours. How far does it go in ${t} hours at the same speed?`, answer:`${s * t} km`, choices:uniqueChoices(`${s * t} km`, [`${s * g * t} km`, `${s * g + t} km`, `${s * (t - 1)} km`]), explain:`In 1 hour: ${s * g} ÷ ${g} = ${s} km. In ${t} hours: ${t} × ${s} = ${s * t} km.`}; },
+      () => { const k = pick([2, 3, 5, 7, 12]); return {prompt:`Write ${k} km in metres.`, answer:`${indian(k * 1000)} m`, choices:uniqueChoices(`${indian(k * 1000)} m`, [`${k * 100} m`, `${indian(k * 10000)} m`, `${k * 10} m`]), explain:`1 km = 1000 m, so ${k} km = ${k} × 1000 = ${indian(k * 1000)} m.`}; },
+      () => { const s = pick([50, 60, 80]), d = s * randInt(3, 6); return {prompt:`A train goes ${s} km every hour. How many hours does it take to go ${d} km?`, answer:`${d / s} hours`, choices:uniqueChoices(`${d / s} hours`, [`${d * s} hours`, `${d - s} hours`, `${d / s + 1} hours`]), explain:`${d} ÷ ${s} = ${d / s} hours.`}; }
+    ]
+  };
+
+  const OFFLINE = {
+    cost: {title:'Unitary method with real prices', materials:'A shop bill, price list or newspaper advertisement, a pencil and paper.',
+      steps:['Find an item on a bill or price list that is sold in a pack (for example 6 soaps for ₹180).',
+        'Find the cost of ONE item: divide the total by the number of items.',
+        'Use it to find the cost of another number of items (for example 10 soaps): multiply.',
+        'Check: is 10 soaps more than 6 soaps? Your answer should be bigger too.',
+        'Repeat for three more items and fill the table.'],
+      head:['Item','Number in pack','Total cost','Cost of one','Number needed','Cost needed']},
+    distance: {title:'Distance and time', materials:'A watch or timer, a measuring tape, chalk, a pencil and paper.',
+      steps:['Mark a start line with chalk. Walk at a steady speed for 10 seconds and mark where you stop.',
+        'Measure the distance with the tape (in metres). This is your distance in 10 seconds.',
+        'Without walking, work out how far you would go in 30 seconds and in 60 seconds.',
+        'Now walk for 30 seconds at the same speed and measure. Is it close to your answer?',
+        'Change metres to centimetres (1 m = 100 cm) and write both in the table.'],
+      head:['Time (s)','Distance worked out (m)','Distance measured (m)','In cm']}
+  };
+  const ON_PART = {cost: resetCost, distance: resetDist};
+  const EXPOSE = {unitValue, manyValue, SPEEDS};
+  function INIT(){}
+
+
+  // ---------- practice questions ----------
+  function makeQuestions(part){
+    return shuffle(BANK[part]).slice(0, 3).map(f => { const q = f(); q.answer = String(q.answer); q.choices = shuffle(q.choices.map(String)); return q; });
+  }
+  function renderQuestions(){
+    state.answered = 0; state.correct = 0; updateScore();
+    const box = $('questions'); box.replaceChildren();
+    makeQuestions(state.part).forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => {
+          choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); });
+          const ok = ch === q.answer; if (!ok) b.classList.add('wrong');
+          setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
+          state.answered++; if (ok) state.correct++; updateScore();
+        });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+    });
+  }
+  function updateScore(){ $('score').textContent = state.answered ? `— ${state.correct} / ${state.answered}` : ''; }
+
+  // ---------- offline activity and worksheet ----------
+  function renderOffline(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">${O.note || 'The printed worksheet has the steps and this table.'}</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:O.rows || 5}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${O.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p><ol style="font-size:10.5pt;margin:0 0 3mm;padding-left:6mm">${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${O.print ? O.print() : ''}
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching parts ----------
+  const PART_IDS = PARTS.map(p => p.id);
+  function setPart(part){
+    if (!PART_IDS.includes(part)) part = PART_IDS[0];
+    state.part = part;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
+    PART_IDS.forEach(id => { $('part-' + id).hidden = id !== part; });
+    const i = PART_IDS.indexOf(part), nx = PARTS[(i + 1) % PARTS.length];
+    $('next-part').hidden = PARTS.length < 2;
+    $('next-part').textContent = i < PARTS.length - 1 ? `Next: ${nx.short} →` : `↺ Back to ${nx.short}`;
+    if (ON_PART[part]) ON_PART[part]();
+    renderQuestions(); renderOffline();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
+  $('new-questions').addEventListener('click', renderQuestions);
+  $('next-part').addEventListener('click', () => { const i = PART_IDS.indexOf(state.part); setPart(PART_IDS[(i + 1) % PART_IDS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  window.__oneUnitLab = Object.assign({makeQuestions, state, setPart}, EXPOSE);
+  INIT();
+  setPart((params.get('part') || '').toLowerCase());
+})();
+</script>
+</body>
+</html>
