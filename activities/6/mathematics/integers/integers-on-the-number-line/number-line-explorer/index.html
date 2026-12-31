@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Line Explorer — Integers on the Number Line</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-integers-integers-on-the-number-line-number-line-explorer",
+  "order": 414,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Integers",
+  "subtopic": "Integers on the Number Line",
+  "title": "Number Line Explorer — Integers on the Number Line",
+  "description": "Drop markers on a number line from −10 to 10 and plot sets of integers to find the largest and smallest, then hop to the successor and predecessor and highlight all integers between two numbers. Predict before each reveal, practise with checked questions, and make a floor number line with a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "part=order",
+  "supported_url_parameters": {
+    "part": {
+      "type": "string",
+      "default": "order",
+      "values": [
+        "order",
+        "steps"
+      ],
+      "behavior": "Opens ordering integers or successor, predecessor and integers between."
+    },
+    "n": {
+      "type": "integer",
+      "default": -3,
+      "min": -9,
+      "max": 9,
+      "behavior": "Number for successor and predecessor."
+    },
+    "from": {
+      "type": "integer",
+      "default": -5,
+      "min": -10,
+      "max": 10,
+      "behavior": "First number for integers between."
+    },
+    "to": {
+      "type": "integer",
+      "default": 0,
+      "min": -10,
+      "max": 10,
+      "behavior": "Second number for integers between."
+    }
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:140px}
+  .control input[type=number]{width:5.5em;font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .control output{min-width:2.5em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:.95rem}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{display:flex;justify-content:center;overflow:hidden}
+  .stage svg{width:100%;max-width:640px;height:auto;touch-action:none;user-select:none}
+  .readout{font-size:1.05rem;font-weight:700;margin:8px 0 0;min-height:1.5em;text-align:center}
+  .challenge{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  [hidden]{display:none!important}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+    #print-sheet svg{max-width:100%}
+  }
+
+  #order-svg{cursor:crosshair}
+</style>
+</head>
+<body>
+<header>
+  <h1>Number Line Explorer</h1>
+  <p>Class VI · Integers · Integers on the Number Line — order integers, find successors, predecessors and integers between.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" aria-label="Part">
+    <button class="tab" role="tab" id="tab-order" data-part="order" aria-selected="true">1. Order integers<small>Right is always bigger</small></button>
+    <button class="tab" role="tab" id="tab-steps" data-part="steps" aria-selected="false">2. Successor, predecessor, between<small>One step right, one step left</small></button>
+  </div>
+  <section id="part-order">
+
+    <div class="card">
+      <h2>Order integers on a number line</h2>
+      <p class="muted">Numbers get bigger as you move right and smaller as you move left. Tap the line to drop a marker and read its value, or plot a set of integers to put them in order.</p>
+      <div class="controls"><button class="btn secondary" id="new-set">🎲 New set</button><button class="btn secondary" id="clear-marks">Clear markers</button></div>
+      <div class="stage"><svg id="order-svg" viewBox="0 0 640 150" aria-label="Number line from −10 to 10"></svg></div>
+      <p class="readout" id="order-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="o-q"></p>
+        <div class="choices" id="o-choices"></div>
+        <p class="feedback" id="o-feedback"></p>
+        <button class="btn" id="o-reveal" disabled>Plot them on the line</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">On a number line, a number on the right is always greater. So −1 &gt; −2 &gt; −3, and every positive number is greater than every negative number.</p>
+        <p class="muted">Among −1, −2, −3, −4 the largest is −1, because it is closest to 0 (furthest right). Zero is neither positive nor negative.</p>
+      </div>
+    </div>
+  </section>
+  <section id="part-steps" hidden>
+
+    <div class="card">
+      <h2>Successor, predecessor and integers between</h2>
+      <p class="muted">The successor is one step right (+1), the predecessor one step left (−1). Choose two numbers to see all the integers between them.</p>
+      <div class="controls">
+        <div class="control"><label for="n-pick">Number</label><input type="range" id="n-pick" min="-9" max="9" value="-3"><output id="n-out">−3</output></div>
+        <button class="btn secondary" id="pred-btn">◀ Predecessor</button>
+        <button class="btn secondary" id="succ-btn">Successor ▶</button>
+      </div>
+      <div class="controls">
+        <div class="control"><label for="from">From</label><input type="range" id="from" min="-10" max="10" value="-5"><output id="from-out">−5</output></div>
+        <div class="control"><label for="to">To</label><input type="range" id="to" min="-10" max="10" value="0"><output id="to-out">0</output></div>
+        <button class="btn secondary" id="between-btn">Show integers between</button>
+      </div>
+      <div class="stage"><svg id="step-svg" viewBox="0 0 640 150" aria-label="Number line for successor and predecessor"></svg></div>
+      <p class="readout" id="step-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="w-q"></p>
+        <div class="choices" id="w-choices"></div>
+        <p class="feedback" id="w-feedback"></p>
+        <button class="btn" id="w-reveal" disabled>Show on the line</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Successor = number + 1, predecessor = number − 1. "Between a and b" does not include a and b themselves.</p>
+        <p class="muted">The successor of −4 is −3 (not −5!). The integers between −5 and 0 are −4, −3, −2, −1.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-part">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✏️ Make a floor number line (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Questions follow the Telangana SCERT Class VI SA-II paper (April 2024). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const pick = arr => arr[randInt(0, arr.length-1)];
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const gcd = (a,b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a,b] = [b, a % b]; } return a; };
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  // Four different choices, the answer first (shuffled later).
+  function uniqueChoices(answer, others){
+    const out = [String(answer)];
+    for (const o of others){ const s = String(o); if (!out.includes(s)) out.push(s); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  // A "Predict first" card: the reveal button stays off until a prediction is chosen.
+  function predict(box, options, right, onChoose){
+    box.replaceChildren();
+    options.forEach(([key, text]) => {
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = text; b.dataset.key = key;
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === String(right)) x.classList.add('right'); });
+        if (String(key) !== String(right)) b.classList.add('wrong');
+        onChoose(String(key) === String(right));
+      });
+      box.append(b);
+    });
+  }
+  function setFeedback(el, text, ok){ el.textContent = text; el.className = 'feedback' + (ok === true ? ' ok' : ok === false ? ' no' : ''); }
+  const params = new URLSearchParams(location.search);
+  const intParam = (name, lo, hi, def) => { const v = parseInt(params.get(name), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+
+  const PARTS = [{"id": "order", "short": "ordering integers"}, {"id": "steps", "short": "successor and predecessor"}];
+
+  // ---------- helpers (pure, testable) ----------
+  const fmt = n => n < 0 ? `−${-n}` : String(n);
+  const between = (a, b) => { const lo = Math.min(a, b), hi = Math.max(a, b), out = []; for (let k = lo + 1; k < hi; k++) out.push(k); return out; };
+  const MIN = -10, MAX = 10, X0 = 30, W = 580, xOf = v => X0 + (v - MIN) * W / (MAX - MIN);
+
+  const state = {part:'order', set:[], ask:'max', plotted:false, marks:[], n:intParam('n',-9,9,-3), hop:null, from:intParam('from',-10,10,-5), to:intParam('to',-10,10,0), showBetween:false, wq:null, answered:0, correct:0};
+
+  function baseLine(svg){
+    svg.append(svgEl('line', {x1: X0 - 14, y1: 80, x2: X0 + W + 14, y2: 80, stroke: '#1f2937', 'stroke-width': 2.5}));
+    svg.append(svgEl('polygon', {points: `${X0 + W + 20},80 ${X0 + W + 10},74 ${X0 + W + 10},86`, fill: '#1f2937'}));
+    svg.append(svgEl('polygon', {points: `${X0 - 20},80 ${X0 - 10},74 ${X0 - 10},86`, fill: '#1f2937'}));
+    for (let v = MIN; v <= MAX; v++){
+      const x = xOf(v);
+      svg.append(svgEl('line', {x1: x, y1: v === 0 ? 68 : 73, x2: x, y2: v === 0 ? 92 : 87, stroke: '#1f2937', 'stroke-width': v === 0 ? 2.5 : 1.5}));
+      svg.append(svgEl('text', {x, y: 108, 'text-anchor': 'middle', 'font-size': 12, fill: v < 0 ? '#e11d48' : v > 0 ? '#2563eb' : '#1f2937', 'font-weight': v === 0 ? 700 : 400}, fmt(v)));
+    }
+    svg.append(svgEl('text', {x: X0, y: 135, 'font-size': 11, fill: '#e11d48'}, '← smaller (negative)'));
+    svg.append(svgEl('text', {x: X0 + W, y: 135, 'text-anchor': 'end', 'font-size': 11, fill: '#2563eb'}, 'bigger (positive) →'));
+  }
+  const dot = (svg, v, col, label, y = 80) => { svg.append(svgEl('circle', {cx: xOf(v), cy: y, r: 9, fill: col, stroke: '#1f2937', 'stroke-width': 1.5})); if (label) svg.append(svgEl('text', {x: xOf(v), y: y - 16, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: col}, label)); };
+
+  // ---------- Part 1 ----------
+  function drawOrder(){
+    const svg = $('order-svg'); svg.replaceChildren(); baseLine(svg);
+    state.marks.forEach(v => dot(svg, v, '#f59e0b', fmt(v)));
+    if (state.plotted) state.set.forEach(v => dot(svg, v, '#16a34a', fmt(v)));
+    if (state.plotted){ const s = state.set.slice().sort((a, b) => a - b); $('order-read').textContent = `Left to right: ${s.map(fmt).join(' < ')}`; }
+    else $('order-read').textContent = state.marks.length ? `Markers: ${state.marks.slice().sort((a, b) => a - b).map(fmt).join(' < ')}` : 'Tap the line to drop a marker.';
+  }
+  $('order-svg').addEventListener('click', e => {
+    const r = $('order-svg').getBoundingClientRect(), x = (e.clientX - r.left) * 640 / r.width, v = Math.round((x - X0) * (MAX - MIN) / W + MIN);
+    if (v < MIN || v > MAX) return;
+    if (state.marks.includes(v)) state.marks = state.marks.filter(m => m !== v); else state.marks.push(v);
+    drawOrder();
+  });
+  $('clear-marks').addEventListener('click', () => { state.marks = []; drawOrder(); });
+  function orderPredict(){
+    const askNames = {max: 'the largest', min: 'the smallest'};
+    $('o-q').textContent = `Which is ${askNames[state.ask]} of ${state.set.map(fmt).join(', ')}?`;
+    const right = state.ask === 'max' ? Math.max(...state.set) : Math.min(...state.set);
+    predict($('o-choices'), state.set.map(v => [v, fmt(v)]), right, ok => { setFeedback($('o-feedback'), ok ? 'Good prediction! Plot them to check.' : 'Let us plot them and see.', ok); $('o-reveal').disabled = false; });
+    setFeedback($('o-feedback'), ''); $('o-reveal').disabled = true; $('o-reveal').textContent = 'Plot them on the line';
+  }
+  function newSet(){
+    const kind = randInt(0, 2); let s;
+    if (kind === 0){ const st = -randInt(1, 6); s = [st, st - 1, st - 2, st - 3]; }
+    else { s = new Set(); while (s.size < 4) s.add(randInt(-9, 9)); s = [...s]; }
+    state.set = shuffle(s); state.ask = kind === 0 || Math.random() < .5 ? 'max' : 'min'; state.plotted = false;
+  }
+  function resetOrder(){ if (!state.set.length) { state.set = [-1, -2, -3, -4]; state.ask = 'max'; } state.plotted = false; drawOrder(); orderPredict(); }
+  $('new-set').addEventListener('click', () => { newSet(); drawOrder(); orderPredict(); });
+  $('o-reveal').addEventListener('click', () => {
+    state.plotted = true; drawOrder();
+    const s = state.set.slice().sort((a, b) => a - b), right = state.ask === 'max' ? s[3] : s[0];
+    setFeedback($('o-feedback'), `${fmt(right)} is the ${state.ask === 'max' ? 'furthest right, so it is the largest' : 'furthest left, so it is the smallest'}.`, true);
+    $('o-reveal').textContent = '✓ Plotted'; $('o-reveal').disabled = true;
+  });
+
+  // ---------- Part 2 ----------
+  function drawStep(){
+    const svg = $('step-svg'); svg.replaceChildren(); baseLine(svg);
+    const {n, hop, from, to, showBetween} = state;
+    $('n-pick').value = n; $('n-out').textContent = fmt(n); $('from').value = from; $('from-out').textContent = fmt(from); $('to').value = to; $('to-out').textContent = fmt(to);
+    if (showBetween){
+      dot(svg, from, '#9ca3af', ''); dot(svg, to, '#9ca3af', '');
+      between(from, to).forEach(v => dot(svg, v, '#16a34a', ''));
+      const b = between(from, to);
+      $('step-read').textContent = b.length ? `Integers between ${fmt(from)} and ${fmt(to)}: ${b.map(fmt).join(', ')} (${b.length} integer${b.length === 1 ? '' : 's'})` : `There are no integers between ${fmt(from)} and ${fmt(to)}.`;
+      return;
+    }
+    dot(svg, n, '#4f46e5', hop ? '' : fmt(n)); if (hop) svg.append(svgEl('text', {x: xOf(n), y: 128, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#4f46e5'}, `start ${fmt(n)}`));
+    if (hop){
+      const m = hop === 'succ' ? n + 1 : n - 1;
+      if (m >= MIN && m <= MAX){ svg.append(svgEl('path', {d: `M${xOf(n)} 70 Q${(xOf(n) + xOf(m)) / 2} 30 ${xOf(m)} 70`, fill: 'none', stroke: '#16a34a', 'stroke-width': 2.5})); dot(svg, m, '#16a34a', '', 80); svg.append(svgEl('text', {x: xOf(m), y: 36, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#16a34a'}, fmt(m))); }
+      $('step-read').textContent = `${hop === 'succ' ? 'Successor' : 'Predecessor'} of ${fmt(n)} = ${fmt(n)} ${hop === 'succ' ? '+' : '−'} 1 = ${fmt(m)}`;
+    } else $('step-read').textContent = `Number ${fmt(n)}. Press successor or predecessor.`;
+  }
+  $('n-pick').addEventListener('input', e => { state.n = Number(e.target.value); state.hop = null; state.showBetween = false; drawStep(); });
+  $('succ-btn').addEventListener('click', () => { state.hop = 'succ'; state.showBetween = false; drawStep(); });
+  $('pred-btn').addEventListener('click', () => { state.hop = 'pred'; state.showBetween = false; drawStep(); });
+  $('from').addEventListener('input', e => { state.from = Number(e.target.value); state.showBetween = true; drawStep(); });
+  $('to').addEventListener('input', e => { state.to = Number(e.target.value); state.showBetween = true; drawStep(); });
+  $('between-btn').addEventListener('click', () => { state.showBetween = true; drawStep(); });
+  function stepPredict(){
+    const kind = pick(['between', 'succ', 'pred']);
+    if (kind === 'between'){
+      const a = -randInt(3, 7), b = a + randInt(3, 5), right = between(a, b).map(fmt).join(', ');
+      state.wq = {kind, a, b};
+      $('w-q').textContent = `Write all integers between ${fmt(a)} and ${fmt(b)}.`;
+      const opts = uniqueChoices(right, [[a, ...between(a, b)].map(fmt).join(', '), [...between(a, b), b].map(fmt).join(', '), between(a, b).map(v => fmt(-v)).join(', ')]);
+      predict($('w-choices'), shuffle(opts).map(o => [o, o]), right, onW);
+    } else {
+      const n = randInt(-8, 8), m = kind === 'succ' ? n + 1 : n - 1; state.wq = {kind, n};
+      $('w-q').textContent = `What is the ${kind === 'succ' ? 'successor' : 'predecessor'} of ${fmt(n)}?`;
+      const opts = uniqueChoices(fmt(m), [fmt(kind === 'succ' ? n - 1 : n + 1), fmt(-m), fmt(-n)]);
+      predict($('w-choices'), shuffle(opts).map(o => [o, o]), fmt(m), onW);
+    }
+    setFeedback($('w-feedback'), ''); $('w-reveal').disabled = true; $('w-reveal').textContent = 'Show on the line';
+  }
+  function onW(ok){ setFeedback($('w-feedback'), ok ? 'Good prediction! Show it on the line to check.' : 'Let us show it on the line.', ok); $('w-reveal').disabled = false; }
+  function resetStep(){ state.hop = null; state.showBetween = false; drawStep(); stepPredict(); }
+  $('w-reveal').addEventListener('click', () => {
+    const q = state.wq;
+    if (q.kind === 'between'){ state.from = q.a; state.to = q.b; state.showBetween = true; }
+    else { state.n = q.n; state.hop = q.kind; state.showBetween = false; }
+    drawStep(); setFeedback($('w-feedback'), $('step-read').textContent + '.', true);
+    $('w-reveal').textContent = '✓ Shown'; $('w-reveal').disabled = true;
+  });
+
+  // ---------- question banks ----------
+  const BANK = {
+    order: [
+      () => { const s = -randInt(1, 5), set = [s, s - 1, s - 2, s - 3]; return {prompt:`The largest negative integer in ${shuffle(set).map(fmt).join(', ')} is`, answer:fmt(s), choices:uniqueChoices(fmt(s), set.slice(1).map(fmt)), explain:`${fmt(s)} is closest to 0, the furthest right of them.`}; },
+      () => { const a = randInt(1, 9), b = randInt(1, 9); return {prompt:`Which is true?`, answer:`${fmt(-a)} < ${b}`, choices:uniqueChoices(`${fmt(-a)} < ${b}`, [`${fmt(-a)} > ${b}`, `${fmt(-a)} = ${b}`, `${b} < ${fmt(-a)}`]), explain:'Every negative number is to the left of every positive number, so it is smaller.'}; },
+      () => { const a = randInt(2, 9), b = randInt(1, a - 1); return {prompt:`Fill in < or >: ${fmt(-a)} __ ${fmt(-b)}`, answer:'<', choices:['<', '>', '=', 'Cannot compare'], explain:`${fmt(-a)} is further left than ${fmt(-b)}, so ${fmt(-a)} < ${fmt(-b)}.`}; },
+      () => { const s = new Set(); while (s.size < 4) s.add(randInt(-9, 9)); const arr = [...s], asc = arr.slice().sort((x, y) => x - y); return {prompt:`Arrange ${arr.map(fmt).join(', ')} in ascending order.`, answer:asc.map(fmt).join(', '), choices:uniqueChoices(asc.map(fmt).join(', '), [asc.slice().reverse().map(fmt).join(', '), arr.slice().sort((x, y) => Math.abs(x) - Math.abs(y)).map(fmt).join(', '), arr.map(fmt).join(', ')]), explain:'Ascending means from the left of the number line to the right.'}; },
+      () => ({prompt:'Which integer is neither positive nor negative?', answer:'0', choices:['0','1','−1','10'], explain:'Zero is the point between the negative and positive numbers.'})
+    ],
+    steps: [
+      () => { const n = randInt(5, 20); return {prompt:`The successor of ${n} is`, answer:String(n + 1), choices:uniqueChoices(n + 1, [n - 1, fmt(-(n + 1)), fmt(-(n - 1))]), explain:`Successor = ${n} + 1 = ${n + 1}.`}; },
+      () => { const n = -randInt(2, 9); return {prompt:`The predecessor of ${fmt(n)} is`, answer:fmt(n - 1), choices:uniqueChoices(fmt(n - 1), [fmt(n + 1), fmt(-(n - 1)), fmt(-n)]), explain:`Predecessor = ${fmt(n)} − 1 = ${fmt(n - 1)} (one step left).`}; },
+      () => { const a = -randInt(3, 6), b = 0, r = between(a, b).map(fmt).join(', '); return {prompt:`Write all integers between ${fmt(a)} and 0.`, answer:r, choices:uniqueChoices(r, [[a, ...between(a, b)].map(fmt).join(', '), [...between(a, b), 0].map(fmt).join(', '), between(a, b).map(v => fmt(-v)).join(', ')]), explain:'"Between" does not include the two end numbers.'}; },
+      () => { const a = -randInt(2, 6), b = randInt(2, 6), n = b - a - 1; return {prompt:`How many integers are there between ${fmt(a)} and ${b}?`, answer:String(n), choices:uniqueChoices(n, [n + 1, n + 2, b - a]), explain:`They are ${between(a, b).map(fmt).join(', ')}: ${n} integers.`}; }
+    ]
+  };
+
+  const OFFLINE = {
+    order: {title:'Classroom number line', materials:'Chalk or a rope, cards numbered −10 to 10, and a few friends.',
+      steps:['Draw a long line on the floor and mark 0 in the middle. Mark −10 to 10 at equal steps.', 'Give each friend a card. Each one stands on their number.',
+        'Ask: who is furthest right? That person has the largest number.', 'Swap cards so that only negative numbers are used. Who is largest now?', 'Write the order from smallest to largest in the table.'],
+      head:['Numbers used','Smallest','Largest','Order (smallest → largest)'], rows:4},
+    steps: {title:'Hop on the number line', materials:'The floor number line from part 1, a small stone.',
+      steps:['Stand on −3. Hop one step right: that is the successor. Hop one step left from −3: that is the predecessor.', 'Repeat for 5, 0 and −8.',
+        'Two friends stand on −5 and 0. Everyone standing between them calls out their number.', 'Count how many integers are between the two friends.', 'Fill the table.'],
+      head:['Number','Predecessor','Successor','Between ... and ...','How many between'], rows:4,
+      print: () => `<svg viewBox="0 0 640 60" width="180mm">${Array.from({length: 21}, (_, i) => `<line x1="${30 + i * 29}" y1="20" x2="${30 + i * 29}" y2="36" stroke="#000"/><text x="${30 + i * 29}" y="54" font-size="11" text-anchor="middle">${fmt(i - 10)}</text>`).join('')}<line x1="15" y1="28" x2="625" y2="28" stroke="#000" stroke-width="2"/></svg>`}
+  };
+  OFFLINE.order.print = OFFLINE.steps.print;
+  const ON_PART = {order: resetOrder, steps: resetStep};
+  const EXPOSE = {between, fmt};
+  function INIT(){}
+
+
+  // ---------- practice questions ----------
+  function makeQuestions(part){
+    return shuffle(BANK[part]).slice(0, 3).map(f => { const q = f(); q.answer = String(q.answer); q.choices = shuffle(q.choices.map(String)); return q; });
+  }
+  function renderQuestions(){
+    state.answered = 0; state.correct = 0; updateScore();
+    const box = $('questions'); box.replaceChildren();
+    makeQuestions(state.part).forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => {
+          choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); });
+          const ok = ch === q.answer; if (!ok) b.classList.add('wrong');
+          setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
+          state.answered++; if (ok) state.correct++; updateScore();
+        });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+    });
+  }
+  function updateScore(){ $('score').textContent = state.answered ? `— ${state.correct} / ${state.answered}` : ''; }
+
+  // ---------- offline activity and worksheet ----------
+  function renderOffline(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">${O.note || 'The printed worksheet has the steps and this table.'}</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:O.rows || 5}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${O.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p><ol style="font-size:10.5pt;margin:0 0 3mm;padding-left:6mm">${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${O.print ? O.print() : ''}
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching parts ----------
+  const PART_IDS = PARTS.map(p => p.id);
+  function setPart(part){
+    if (!PART_IDS.includes(part)) part = PART_IDS[0];
+    state.part = part;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
+    PART_IDS.forEach(id => { $('part-' + id).hidden = id !== part; });
+    const i = PART_IDS.indexOf(part), nx = PARTS[(i + 1) % PARTS.length];
+    $('next-part').hidden = PARTS.length < 2;
+    $('next-part').textContent = i < PARTS.length - 1 ? `Next: ${nx.short} →` : `↺ Back to ${nx.short}`;
+    if (ON_PART[part]) ON_PART[part]();
+    renderQuestions(); renderOffline();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
+  $('new-questions').addEventListener('click', renderQuestions);
+  $('next-part').addEventListener('click', () => { const i = PART_IDS.indexOf(state.part); setPart(PART_IDS[(i + 1) % PART_IDS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  window.__numberLineExplorer = Object.assign({makeQuestions, state, setPart}, EXPOSE);
+  INIT();
+  setPart((params.get('part') || '').toLowerCase());
+})();
+</script>
+</body>
+</html>
