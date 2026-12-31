@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fold and Mirror Lab — Lines of Symmetry</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-symmetry-lines-of-symmetry-fold-and-mirror-lab",
+  "order": 460,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Symmetry",
+  "subtopic": "Lines of Symmetry",
+  "title": "Fold and Mirror Lab — Lines of Symmetry",
+  "description": "Turn a fold line on triangles, quadrilaterals and regular polygons and fold to see when the halves match, then place vertical and horizontal mirrors on capital letters. Predict how many lines of symmetry a shape has, practise with checked questions, and fold paper cut-outs from a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "part=shapes&shape=equilateral-triangle",
+  "supported_url_parameters": {
+    "part": {
+      "type": "string",
+      "default": "shapes",
+      "values": [
+        "shapes",
+        "letters"
+      ],
+      "behavior": "Opens folding shapes or mirror lines in letters."
+    },
+    "shape": {
+      "type": "string",
+      "default": "equilateral-triangle",
+      "values": [
+        "equilateral-triangle",
+        "isosceles-triangle",
+        "scalene-triangle",
+        "square",
+        "rectangle",
+        "rhombus",
+        "kite",
+        "parallelogram",
+        "regular-pentagon",
+        "regular-hexagon"
+      ],
+      "behavior": "Shape shown first."
+    },
+    "angle": {
+      "type": "integer",
+      "default": 90,
+      "min": 0,
+      "max": 179,
+      "behavior": "Starting angle of the fold line in degrees."
+    },
+    "letter": {
+      "type": "string",
+      "default": "A",
+      "behavior": "Capital letter shown first."
+    }
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:140px}
+  .control input[type=number]{width:5.5em;font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .control output{min-width:2.5em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:.95rem}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{display:flex;justify-content:center;overflow:hidden}
+  .stage svg{width:100%;max-width:640px;height:auto;touch-action:none;user-select:none}
+  .readout{font-size:1.05rem;font-weight:700;margin:8px 0 0;min-height:1.5em;text-align:center}
+  .challenge{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  [hidden]{display:none!important}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+    #print-sheet svg{max-width:100%}
+  }
+
+  .control select{font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .stage svg{max-width:420px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fold and Mirror Lab</h1>
+  <p>Class VI · Symmetry · Lines of Symmetry — fold shapes and put mirrors on letters to find lines of symmetry.</p>
+</header>
+<main>
+  <div class="tabs" role="tablist" aria-label="Part">
+    <button class="tab" role="tab" id="tab-shapes" data-part="shapes" aria-selected="true">1. Fold a shape<small>Which folds make the halves match?</small></button>
+    <button class="tab" role="tab" id="tab-letters" data-part="letters" aria-selected="false">2. Mirror letters<small>Vertical and horizontal mirror lines</small></button>
+  </div>
+  <section id="part-shapes">
+
+    <div class="card">
+      <h2>Fold a shape along a line</h2>
+      <p class="muted">Turn the fold line, then fold. If the folded half (red) lands exactly on the other half, that line is a line of symmetry.</p>
+      <div class="controls">
+        <div class="control"><label for="shape">Shape</label><select id="shape"></select></div>
+        <div class="control"><label for="angle">Fold line</label><input type="range" id="angle" min="0" max="179" value="90"><output id="angle-out">90°</output></div>
+        <button class="btn" id="fold-btn">Fold</button>
+      </div>
+      <div class="stage"><svg id="shape-svg" viewBox="0 0 400 300" aria-label="Shape with a fold line"></svg></div>
+      <p class="readout" id="fold-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="sh-q"></p>
+        <div class="choices" id="sh-choices"></div>
+        <p class="feedback" id="sh-feedback"></p>
+        <button class="btn" id="sh-reveal" disabled>Show all lines of symmetry</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">A line of symmetry divides a figure into two parts that match exactly when folded. A regular polygon with n sides has n lines of symmetry.</p>
+        <p class="muted">An equilateral triangle has 3 lines of symmetry, a square 4, a rectangle 2, an isosceles triangle 1 and a scalene triangle none. A circle has infinitely many (every diameter).</p>
+      </div>
+    </div>
+  </section>
+  <section id="part-letters" hidden>
+
+    <div class="card">
+      <h2>Mirror lines in capital letters</h2>
+      <p class="muted">Pick a letter and place a mirror line. The red copy is the reflection. If it covers the letter exactly, the letter has that line of symmetry.</p>
+      <div class="controls">
+        <div class="control"><label for="letter">Letter</label><select id="letter"></select></div>
+        <button class="btn secondary" id="mirror-v">Vertical mirror ┃</button>
+        <button class="btn secondary" id="mirror-h">Horizontal mirror ━</button>
+        <button class="btn secondary" id="mirror-off">No mirror</button>
+      </div>
+      <div class="stage"><svg id="letter-svg" viewBox="0 0 300 300" aria-label="Letter with a mirror line"></svg></div>
+      <p class="readout" id="letter-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="le-q"></p>
+        <div class="choices" id="le-choices"></div>
+        <p class="feedback" id="le-feedback"></p>
+        <button class="btn" id="le-reveal" disabled>Check every letter</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Some letters have a vertical line of symmetry (A, M, T, U, V, W, Y), some a horizontal one (B, C, D, E, K), some both (H, I, O, X) and some none (F, L, N, S, Z).</p>
+        <p class="muted">N, S and Z look the same when turned upside down, but no mirror line fits them: turning is not folding.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-part">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✏️ Fold paper and use a mirror (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Based on the paper-folding activity in the NCERT Laboratory Manual (Mathematics, Upper Primary). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const pick = arr => arr[randInt(0, arr.length-1)];
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const gcd = (a,b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a,b] = [b, a % b]; } return a; };
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  // Four different choices, the answer first (shuffled later).
+  function uniqueChoices(answer, others){
+    const out = [String(answer)];
+    for (const o of others){ const s = String(o); if (!out.includes(s)) out.push(s); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  // A "Predict first" card: the reveal button stays off until a prediction is chosen.
+  function predict(box, options, right, onChoose){
+    box.replaceChildren();
+    options.forEach(([key, text]) => {
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = text; b.dataset.key = key;
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === String(right)) x.classList.add('right'); });
+        if (String(key) !== String(right)) b.classList.add('wrong');
+        onChoose(String(key) === String(right));
+      });
+      box.append(b);
+    });
+  }
+  function setFeedback(el, text, ok){ el.textContent = text; el.className = 'feedback' + (ok === true ? ' ok' : ok === false ? ' no' : ''); }
+  const params = new URLSearchParams(location.search);
+  const intParam = (name, lo, hi, def) => { const v = parseInt(params.get(name), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+
+  const PARTS = [{"id": "shapes", "short": "folding shapes"}, {"id": "letters", "short": "mirror letters"}];
+
+  // ---------- geometry helpers (pure, testable) ----------
+  const reg = (n, r, rot) => Array.from({length: n}, (_, i) => { const t = rot + i * 2 * Math.PI / n; return [r * Math.cos(t), r * Math.sin(t)]; });
+  const SHAPES = {
+    'Equilateral triangle': reg(3, 120, -Math.PI / 2),
+    'Isosceles triangle': [[0, -120], [70, 100], [-70, 100]],
+    'Scalene triangle': [[-110, 90], [120, 90], [-20, -100]],
+    'Square': reg(4, 120, Math.PI / 4),
+    'Rectangle': [[-140, -70], [140, -70], [140, 70], [-140, 70]],
+    'Rhombus': [[0, -120], [80, 0], [0, 120], [-80, 0]],
+    'Kite': [[0, -120], [70, -40], [0, 120], [-70, -40]],
+    'Parallelogram': [[-110, -60], [130, -60], [110, 60], [-130, 60]],
+    'Regular pentagon': reg(5, 120, -Math.PI / 2),
+    'Regular hexagon': reg(6, 120, 0)
+  };
+  function centroid(P){ return [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length]; }
+  // Reflect point p in the line through c at angle deg (measured from the horizontal, anticlockwise on screen).
+  function reflect(p, c, deg){ const t = -deg * Math.PI / 180, dx = p[0] - c[0], dy = p[1] - c[1], cos2 = Math.cos(2 * t), sin2 = Math.sin(2 * t); return [c[0] + dx * cos2 + dy * sin2, c[1] + dx * sin2 - dy * cos2]; }
+  function sameSet(A, B){ return A.length === B.length && A.every(a => B.some(b => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5)); }
+  function isSymmetryLine(P, deg){ const c = centroid(P); return sameSet(P.map(p => reflect(p, c, deg)), P); }
+  function symmetryLines(P){ const out = []; for (let d = 0; d < 180; d += 0.5) if (isSymmetryLine(P, d)) out.push(d); return out; }
+
+  // Letters drawn with straight strokes on a 4 × 6 grid (y down).
+  const LETTERS = {
+    A: [[[0,6],[2,0],[4,6]], [[1,3],[3,3]]], B: [[[0,0],[0,6]], [[0,0],[3,0],[4,1],[4,2],[3,3],[0,3]], [[3,3],[4,4],[4,5],[3,6],[0,6]]],
+    C: [[[4,1],[3,0],[1,0],[0,1],[0,5],[1,6],[3,6],[4,5]]], D: [[[0,0],[0,6],[3,6],[4,5],[4,1],[3,0],[0,0]]],
+    E: [[[4,0],[0,0],[0,6],[4,6]], [[0,3],[3,3]]], F: [[[4,0],[0,0],[0,6]], [[0,3],[3,3]]],
+    H: [[[0,0],[0,6]], [[4,0],[4,6]], [[0,3],[4,3]]], I: [[[1,0],[3,0]], [[2,0],[2,6]], [[1,6],[3,6]]],
+    K: [[[0,0],[0,6]], [[4,0],[0,3],[4,6]]], L: [[[0,0],[0,6],[4,6]]], M: [[[0,6],[0,0],[2,3],[4,0],[4,6]]],
+    N: [[[0,6],[0,0],[4,6],[4,0]]], O: [[[1,0],[3,0],[4,1],[4,5],[3,6],[1,6],[0,5],[0,1],[1,0]]],
+    S: [[[4,1],[3,0],[1,0],[0,1],[0,2],[1,3],[3,3],[4,4],[4,5],[3,6],[1,6],[0,5]]], T: [[[0,0],[4,0]], [[2,0],[2,6]]],
+    U: [[[0,0],[0,5],[1,6],[3,6],[4,5],[4,0]]], V: [[[0,0],[2,6],[4,0]]], W: [[[0,0],[1,6],[2,2],[3,6],[4,0]]],
+    X: [[[0,0],[4,6]], [[4,0],[0,6]]], Y: [[[0,0],[2,3],[4,0]], [[2,3],[2,6]]], Z: [[[0,0],[4,0],[0,6],[4,6]]]
+  };
+  const segs = L => LETTERS[L].flatMap(line => line.slice(1).map((p, i) => [line[i], p]));
+  const segKey = s => s.map(p => p.join(',')).sort().join('|');
+  function letterHas(L, kind){ const f = kind === 'v' ? p => [4 - p[0], p[1]] : p => [p[0], 6 - p[1]]; const A = new Set(segs(L).map(segKey)); const B = segs(L).map(s => segKey(s.map(f))); return B.length === A.size && B.every(k => A.has(k)); }
+
+  const state = {part:'shapes', shape:'Equilateral triangle', angle:intParam('angle',0,179,90), folded:false, showAll:false,
+    letter:'A', mirror:null, letterQ:null, lettersRevealed:false, answered:0, correct:0};
+  const shapeParam = (params.get('shape') || '').toLowerCase();
+  for (const k in SHAPES) if (k.toLowerCase().replace(/ /g, '-') === shapeParam) state.shape = k;
+  const lp = (params.get('letter') || '').toUpperCase(); if (LETTERS[lp]) state.letter = lp;
+
+  // ---------- Part 1: shapes ----------
+  Object.keys(SHAPES).forEach(k => $('shape').append(new Option(k, k)));
+  const toScr = p => [200 + p[0], 150 + p[1]];
+  function lineAt(c, deg){ const t = -deg * Math.PI / 180, L = 190, x = 200 + c[0], y = 150 + c[1]; return {x1: x - L * Math.cos(t), y1: y - L * Math.sin(t), x2: x + L * Math.cos(t), y2: y + L * Math.sin(t)}; }
+  function drawShape(){
+    const svg = $('shape-svg'); svg.replaceChildren();
+    const P = SHAPES[state.shape], c = centroid(P);
+    $('shape').value = state.shape; $('angle').value = state.angle; $('angle-out').textContent = state.angle + '°';
+    svg.append(svgEl('polygon', {points: P.map(p => toScr(p).join(',')).join(' '), fill: '#bfdbfe', stroke: '#1e3a8a', 'stroke-width': 3}));
+    if (state.showAll) symmetryLines(P).forEach(d => svg.append(svgEl('line', {...lineAt(c, d), stroke: '#16a34a', 'stroke-width': 2.5, 'stroke-dasharray': '8 5'})));
+    if (state.folded){
+      const R = P.map(p => reflect(p, c, state.angle));
+      svg.append(svgEl('polygon', {points: R.map(p => toScr(p).join(',')).join(' '), fill: 'rgba(244,63,94,.35)', stroke: '#e11d48', 'stroke-width': 2}));
+    }
+    svg.append(svgEl('line', {...lineAt(c, state.angle), stroke: '#b45309', 'stroke-width': 2, 'stroke-dasharray': '4 4'}));
+    if (state.folded){
+      const ok = isSymmetryLine(P, state.angle);
+      $('fold-read').textContent = ok ? `✓ The two halves match: this fold line is a line of symmetry.` : `✗ The folded half does not cover the other half: not a line of symmetry.`;
+    } else $('fold-read').textContent = `Fold line at ${state.angle}°. Press Fold to test it.`;
+  }
+  function shapePredict(){
+    const n = symmetryLines(SHAPES[state.shape]).length;
+    $('sh-q').textContent = `How many lines of symmetry does a ${state.shape.toLowerCase()} have?`;
+    const opts = uniqueChoices(n, [0, 1, 2, 3, 4, 5, 6].filter(x => x !== n).sort((a, b) => Math.abs(a - n) - Math.abs(b - n)).slice(0, 3));
+    predict($('sh-choices'), opts.sort((a, b) => a - b).map(o => [o, o]), n, ok => { setFeedback($('sh-feedback'), ok ? 'Good prediction! Show all lines to check.' : 'Let us show all the lines and see.', ok); $('sh-reveal').disabled = false; });
+    setFeedback($('sh-feedback'), ''); $('sh-reveal').disabled = true; $('sh-reveal').textContent = 'Show all lines of symmetry';
+  }
+  function resetShape(){ state.folded = false; state.showAll = false; drawShape(); shapePredict(); }
+  $('shape').addEventListener('change', e => { state.shape = e.target.value; resetShape(); });
+  $('angle').addEventListener('input', e => { state.angle = Number(e.target.value); state.folded = false; drawShape(); });
+  $('fold-btn').addEventListener('click', () => { state.folded = true; drawShape(); });
+  $('sh-reveal').addEventListener('click', () => {
+    state.showAll = true; drawShape();
+    const lines = symmetryLines(SHAPES[state.shape]);
+    setFeedback($('sh-feedback'), `A ${state.shape.toLowerCase()} has ${lines.length} line${lines.length === 1 ? '' : 's'} of symmetry${lines.length ? ` (green), at ${lines.map(d => d + '°').join(', ')}` : ''}.`, true);
+    $('sh-reveal').textContent = '✓ Shown'; $('sh-reveal').disabled = true;
+  });
+
+  // ---------- Part 2: letters ----------
+  Object.keys(LETTERS).forEach(k => $('letter').append(new Option(k, k)));
+  const G = 32, OX = 86, OY = 54;
+  const pt = p => `${OX + p[0] * G},${OY + p[1] * G}`;
+  function drawLetter(){
+    const svg = $('letter-svg'); svg.replaceChildren();
+    const L = state.letter, m = state.mirror; $('letter').value = L;
+    const strokes = (f, col, w, op) => LETTERS[L].forEach(line => svg.append(svgEl('polyline', {points: line.map(p => pt(f(p))).join(' '), fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: op})));
+    strokes(p => p, '#1f2937', 16, 1);
+    if (m){
+      const f = m === 'v' ? p => [4 - p[0], p[1]] : p => [p[0], 6 - p[1]];
+      strokes(f, '#f43f5e', 8, .85);
+      const ln = m === 'v' ? {x1: OX + 2 * G, y1: 20, x2: OX + 2 * G, y2: 280} : {x1: 40, y1: OY + 3 * G, x2: 260, y2: OY + 3 * G};
+      svg.append(svgEl('line', {...ln, stroke: '#b45309', 'stroke-width': 2.5, 'stroke-dasharray': '6 4'}));
+      const ok = letterHas(L, m);
+      $('letter-read').textContent = ok ? `✓ The reflection covers ${L} exactly: ${L} has a ${m === 'v' ? 'vertical' : 'horizontal'} line of symmetry.` : `✗ The red reflection does not match ${L}: no ${m === 'v' ? 'vertical' : 'horizontal'} line of symmetry.`;
+    } else $('letter-read').textContent = `Place a vertical or horizontal mirror line on ${L}.`;
+  }
+  const lettersWith = kind => Object.keys(LETTERS).filter(L => kind === 'none' ? !letterHas(L, 'v') && !letterHas(L, 'h') : kind === 'both' ? letterHas(L, 'v') && letterHas(L, 'h') : letterHas(L, kind));
+  function letterPredict(){
+    const kind = pick(['v', 'h', 'both']), name = {v: 'a vertical line of symmetry', h: 'a horizontal line of symmetry', both: 'both a vertical and a horizontal line of symmetry'}[kind];
+    const yes = pick(lettersWith(kind)), no = shuffle(Object.keys(LETTERS).filter(L => !lettersWith(kind).includes(L))).slice(0, 3);
+    state.letterQ = {kind, yes};
+    $('le-q').textContent = `Which of these letters has ${name}?`;
+    predict($('le-choices'), shuffle([yes, ...no]).map(o => [o, o]), yes, ok => { setFeedback($('le-feedback'), ok ? 'Good prediction! Check every letter to see.' : 'Let us check every letter.', ok); $('le-reveal').disabled = false; });
+    setFeedback($('le-feedback'), ''); $('le-reveal').disabled = true; $('le-reveal').textContent = 'Check every letter';
+  }
+  function resetLetters(){ state.mirror = null; drawLetter(); letterPredict(); }
+  $('letter').addEventListener('change', e => { state.letter = e.target.value; drawLetter(); });
+  $('mirror-v').addEventListener('click', () => { state.mirror = 'v'; drawLetter(); });
+  $('mirror-h').addEventListener('click', () => { state.mirror = 'h'; drawLetter(); });
+  $('mirror-off').addEventListener('click', () => { state.mirror = null; drawLetter(); });
+  $('le-reveal').addEventListener('click', () => {
+    const {kind, yes} = state.letterQ; state.letter = yes; state.mirror = kind === 'both' ? 'v' : kind; drawLetter();
+    setFeedback($('le-feedback'), `Letters with ${kind === 'v' ? 'a vertical' : kind === 'h' ? 'a horizontal' : 'both'} line${kind === 'both' ? 's' : ''} of symmetry: ${lettersWith(kind).join(', ')}.`, true);
+    $('le-reveal').textContent = '✓ Checked'; $('le-reveal').disabled = true;
+  });
+
+  // ---------- question banks ----------
+  const BANK = {
+    shapes: [
+      () => { const k = pick(Object.keys(SHAPES)), n = symmetryLines(SHAPES[k]).length; return {prompt:`How many lines of symmetry does a ${k.toLowerCase()} have?`, answer:String(n), choices:uniqueChoices(n, [0, 1, 2, 3, 4, 5, 6].filter(x => x !== n).slice(0, 4).sort(() => Math.random() - .5)), explain:`A ${k.toLowerCase()} has ${n} line${n === 1 ? '' : 's'} of symmetry.`}; },
+      () => ({prompt:'Number of lines of symmetry for an equilateral triangle is', answer:'3', choices:['1','2','3','4'], explain:'Each line from a corner to the middle of the opposite side is a line of symmetry: 3 lines.'}),
+      () => ({prompt:'Which figure has exactly one line of symmetry?', answer:'Isosceles triangle', choices:['Isosceles triangle','Scalene triangle','Square','Rectangle'], explain:'An isosceles triangle folds onto itself only along the line through the top corner and the middle of the base.'}),
+      () => ({prompt:'How many lines of symmetry does a circle have?', answer:'Infinitely many', choices:['Infinitely many','1','2','4'], explain:'Every diameter of a circle is a line of symmetry, and there are endless diameters.'}),
+      () => { const n = randInt(5, 9); return {prompt:`How many lines of symmetry does a regular polygon with ${n} sides have?`, answer:String(n), choices:uniqueChoices(n, [n - 1, n + 1, 2 * n, 1]), explain:`A regular polygon with ${n} sides has ${n} lines of symmetry.`}; },
+      () => ({prompt:'Which figure has no line of symmetry?', answer:'Parallelogram (not a rectangle or rhombus)', choices:['Parallelogram (not a rectangle or rhombus)','Rectangle','Kite','Rhombus'], explain:'Folding a slanted parallelogram along any line never makes the halves match. It only looks the same after a half turn.'})
+    ],
+    letters: [
+      () => { const L = pick(lettersWith('v')); return {prompt:'Which letter has a vertical line of symmetry?', answer:L, choices:uniqueChoices(L, shuffle(lettersWith('none')).concat(shuffle(lettersWith('h')).filter(x => !letterHas(x, 'v')))), explain:`${L} matches itself in a vertical mirror.`}; },
+      () => { const L = pick(lettersWith('h').filter(x => !letterHas(x, 'v'))); return {prompt:'Which letter has a horizontal line of symmetry but no vertical one?', answer:L, choices:uniqueChoices(L, shuffle(lettersWith('v').filter(x => !letterHas(x, 'h'))).concat(shuffle(lettersWith('none')))), explain:`${L} matches itself in a horizontal mirror, but not in a vertical one.`}; },
+      () => { const L = pick(lettersWith('both')); return {prompt:'Which letter has two lines of symmetry (vertical and horizontal)?', answer:L, choices:uniqueChoices(L, shuffle(lettersWith('v').filter(x => !letterHas(x, 'h')))), explain:`${L} matches itself in both a vertical and a horizontal mirror.`}; },
+      () => { const L = pick(lettersWith('none')); return {prompt:'Which letter has no line of symmetry?', answer:L, choices:uniqueChoices(L, shuffle(lettersWith('both'))), explain:`No mirror line fits ${L}.`}; },
+      () => { const word = 'MATHEMATICS', none = [...new Set(word.split('').filter(c => LETTERS[c] && !letterHas(c, 'v') && !letterHas(c, 'h')))].join(', '); return {prompt:'Which letters of MATHEMATICS have no line of symmetry?', answer:none, choices:uniqueChoices(none, ['C, E', 'M, A, T', 'H, I', 'A, T, I']), explain:`M, A, T have a vertical line, H and I have both, E and C have a horizontal line. Only ${none} has none.`}; }
+    ]
+  };
+
+  const OFFLINE = {
+    shapes: {title:'Fold paper shapes', materials:'Paper cut-outs of an equilateral triangle, isosceles triangle, scalene triangle, square, rectangle and circle (the worksheet has them), scissors.',
+      steps:['Cut out each shape from the worksheet.', 'Fold a shape so that one half lies exactly on the other half. Open it: the crease is a line of symmetry.',
+        'Try to find more folds that work for the same shape. Draw each crease with a pencil.', 'Count the lines of symmetry for every shape and write it in the table.',
+        'For the circle, fold it many times. Does every fold through the centre work?'],
+      head:['Shape','Lines of symmetry found','Drawn the creases? (✓)'], rows:6,
+      print: () => `<svg viewBox="0 0 600 150" width="180mm">${[['M10 140 L80 19 L150 140 Z'],['M190 140 L230 20 L270 140 Z'],['M300 140 L420 140 L330 40 Z'],['M440 30 h100 v100 h-100 Z']].map(d => `<path d="${d}" fill="none" stroke="#000" stroke-width="2"/>`).join('')}</svg><svg viewBox="0 0 600 120" width="180mm"><rect x="10" y="10" width="200" height="100" fill="none" stroke="#000" stroke-width="2"/><circle cx="320" cy="60" r="50" fill="none" stroke="#000" stroke-width="2"/></svg>`},
+    letters: {title:'Ink-blot letters and a mirror', materials:'Paper, paint or ink (optional), a small mirror and capital letters written large.',
+      steps:['Write capital letters A to Z in large block letters.', 'Put a mirror upright along the middle of a letter. Does the letter with its reflection look like the full letter?',
+        'Try the mirror standing up (vertical) and lying across (horizontal).', 'Sort the letters into four groups: vertical line, horizontal line, both, none.',
+        'Make an ink blot: fold a paper, put paint on one side, press. The fold is a line of symmetry.'],
+      head:['Vertical only','Horizontal only','Both','None'], rows:4}
+  };
+  const ON_PART = {shapes: resetShape, letters: resetLetters};
+  const EXPOSE = {SHAPES, LETTERS, symmetryLines, isSymmetryLine, letterHas, lettersWith};
+  function INIT(){}
+
+
+  // ---------- practice questions ----------
+  function makeQuestions(part){
+    return shuffle(BANK[part]).slice(0, 3).map(f => { const q = f(); q.answer = String(q.answer); q.choices = shuffle(q.choices.map(String)); return q; });
+  }
+  function renderQuestions(){
+    state.answered = 0; state.correct = 0; updateScore();
+    const box = $('questions'); box.replaceChildren();
+    makeQuestions(state.part).forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => {
+          choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); });
+          const ok = ch === q.answer; if (!ok) b.classList.add('wrong');
+          setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
+          state.answered++; if (ok) state.correct++; updateScore();
+        });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+    });
+  }
+  function updateScore(){ $('score').textContent = state.answered ? `— ${state.correct} / ${state.answered}` : ''; }
+
+  // ---------- offline activity and worksheet ----------
+  function renderOffline(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">${O.note || 'The printed worksheet has the steps and this table.'}</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:O.rows || 5}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${O.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p><ol style="font-size:10.5pt;margin:0 0 3mm;padding-left:6mm">${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${O.print ? O.print() : ''}
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching parts ----------
+  const PART_IDS = PARTS.map(p => p.id);
+  function setPart(part){
+    if (!PART_IDS.includes(part)) part = PART_IDS[0];
+    state.part = part;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
+    PART_IDS.forEach(id => { $('part-' + id).hidden = id !== part; });
+    const i = PART_IDS.indexOf(part), nx = PARTS[(i + 1) % PARTS.length];
+    $('next-part').hidden = PARTS.length < 2;
+    $('next-part').textContent = i < PARTS.length - 1 ? `Next: ${nx.short} →` : `↺ Back to ${nx.short}`;
+    if (ON_PART[part]) ON_PART[part]();
+    renderQuestions(); renderOffline();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
+  $('new-questions').addEventListener('click', renderQuestions);
+  $('next-part').addEventListener('click', () => { const i = PART_IDS.indexOf(state.part); setPart(PART_IDS[(i + 1) % PART_IDS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  window.__foldMirrorLab = Object.assign({makeQuestions, state, setPart}, EXPOSE);
+  INIT();
+  setPart((params.get('part') || '').toLowerCase());
+})();
+</script>
+</body>
+</html>
