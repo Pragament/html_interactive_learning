@@ -351,8 +351,10 @@
       svg.append(anim(svgEl('line', {x1: ox, y1: oy, x2: scr(far)[0], y2: scr(far)[1], stroke: '#9333ea', 'stroke-width': 3}), true));
       svg.append(svgEl('path', {d: arcPath([0, 0], 42, 0, theta / 2, ox, oy), fill: 'none', stroke: '#b45309', 'stroke-width': 2}));
       svg.append(svgEl('path', {d: arcPath([0, 0], 50, theta / 2, theta, ox, oy), fill: 'none', stroke: '#b45309', 'stroke-width': 2}));
-      lab([62 * Math.cos(rad(theta / 4)), 62 * Math.sin(rad(theta / 4))], fmt1(theta / 2) + '°', '#b45309', 0, 6);
-      lab([70 * Math.cos(rad(3 * theta / 4)), 70 * Math.sin(rad(3 * theta / 4))], fmt1(theta / 2) + '°', '#b45309', 0, 6);
+      if (theta >= 50){
+        lab([62 * Math.cos(rad(theta / 4)), 62 * Math.sin(rad(theta / 4))], fmt1(theta / 2) + '°', '#b45309', 0, 6);
+        lab([70 * Math.cos(rad(3 * theta / 4)), 70 * Math.sin(rad(3 * theta / 4))], fmt1(theta / 2) + '°', '#b45309', 0, 6);
+      } else svg.append(svgEl('text', {x: 20, y: 30, 'font-size': 16, 'font-weight': 700, fill: '#b45309'}, `∠ABR = ∠RBC = ${fmt1(theta / 2)}°`)); // small angle: one label, no overlap
     }
     $('angle-step').textContent = A_STEPS[s] + (s === 4 ? ` ∠ABR = ∠RBC = ${fmt1(theta / 2)}°.` : '');
     $('a-back').disabled = s === 0; $('a-next').disabled = s === A_STEPS.length - 1;
