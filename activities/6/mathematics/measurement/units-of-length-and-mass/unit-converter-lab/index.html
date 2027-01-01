@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Converter Lab — Units of Length and Mass</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-measurement-units-of-length-and-mass-unit-converter-lab",
+  "order": 476,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Measurement",
+  "subtopic": "Units of Length and Mass",
+  "title": "Unit Converter Lab — Units of Length and Mass",
+  "description": "Set a distance in kilometres and metres on a road and write it in metres and as a decimal of a kilometre, then share a total weight in kilograms and grams between packets of the same size on a weighing scale. Predict before each reveal, practise with checked questions, and measure the school ground and weigh packets with a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "part=length&km=6&m=25",
+  "supported_url_parameters": {
+    "part": {
+      "type": "string",
+      "default": "length",
+      "values": [
+        "length",
+        "mass"
+      ],
+      "behavior": "Opens kilometres and metres or kilograms and grams."
+    },
+    "km": {
+      "type": "integer",
+      "default": 6,
+      "min": 0,
+      "max": 9,
+      "behavior": "Kilometres in the distance."
+    },
+    "m": {
+      "type": "integer",
+      "default": 25,
+      "min": 0,
+      "max": 999,
+      "behavior": "Metres in the distance."
+    },
+    "kg": {
+      "type": "integer",
+      "default": 7,
+      "min": 0,
+      "max": 9,
+      "behavior": "Kilograms in the total weight."
+    },
+    "g": {
+      "type": "integer",
+      "default": 116,
+      "min": 0,
+      "max": 999,
+      "behavior": "Grams in the total weight."
+    },
+    "packets": {
+      "type": "integer",
+      "default": 6,
+      "min": 2,
+      "max": 9,
+      "behavior": "Number of packets sharing the weight."
+    },
+    "embed": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Embedded view for a quiz page: hides the header, footer and offline section."
+    },
+    "hidePart": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide the part tabs and Next button; the activity stays on the part given by part. Restored work keeps the launch part."
+    },
+    "hideOffline": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide the offline activity and worksheet section."
+    },
+    "parentOrigin": {
+      "type": "string",
+      "description": "Optional exact trusted HTTP/HTTPS parent origin without a trailing slash. Restricts parent messaging and enables a readiness notification."
+    }
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:140px}
+  .control input[type=number]{width:5.5em;font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .control output{min-width:2.5em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:.95rem}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{display:flex;justify-content:center;overflow:hidden}
+  .stage svg{width:100%;max-width:640px;height:auto;touch-action:none;user-select:none}
+  .readout{font-size:1.05rem;font-weight:700;margin:8px 0 0;min-height:1.5em;text-align:center}
+  .challenge{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  [hidden]{display:none!important}
+  body.embed header,body.embed footer{display:none}
+  body.embed .tabs{margin-top:0}
+  body.embed main{padding-top:10px}
+  .notice{margin:0 0 12px;padding:10px 12px;border:1px solid #e4c385;border-radius:10px;background:#fff4d6}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+    #print-sheet svg{max-width:100%}
+  }
+
+</style>
+</head>
+<body>
+<header>
+  <h1>Unit Converter Lab</h1>
+  <p>Class VI · Measurement · Units of Length and Mass — change km to m and kg to g, then add and share measurements.</p>
+</header>
+<main>
+  <p class="notice" id="notice" hidden></p>
+  <div class="tabs" role="tablist" aria-label="Part">
+    <button class="tab" role="tab" id="tab-length" data-part="length" aria-selected="true">1. Kilometres and metres<small>1 km = 1000 m</small></button>
+    <button class="tab" role="tab" id="tab-mass" data-part="mass" aria-selected="false">2. Kilograms and grams<small>1 kg = 1000 g</small></button>
+  </div>
+  <section id="part-length">
+
+    <div class="card">
+      <h2>Kilometres and metres</h2>
+      <p class="muted">Set a distance in km and m. The road shows it, and the readout writes it in metres and as a decimal of a kilometre. 1 km = 1000 m.</p>
+      <div class="controls">
+        <div class="control"><label for="km">km</label><input type="range" id="km" min="0" max="9" value="6"><output id="km-out">6</output></div>
+        <div class="control"><label for="m">m</label><input type="range" id="m" min="0" max="999" value="25"><output id="m-out">25</output></div>
+        <button class="btn secondary" id="new-len">🎲 New distance</button>
+      </div>
+      <div class="stage"><svg id="road-svg" viewBox="0 0 640 150" aria-label="Distance on a road"></svg></div>
+      <p class="readout" id="len-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="l-q"></p>
+        <div class="choices" id="l-choices"></div>
+        <p class="feedback" id="l-feedback"></p>
+        <button class="btn" id="l-reveal" disabled>Convert it</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm. To change km to m, multiply by 1000 and add the metres.</p>
+        <p class="muted">6 km 25 m = 6000 m + 25 m = 6025 m = 6.025 km (not 625 m and not 6.25 km: the metres need three places).</p>
+      </div>
+    </div>
+  </section>
+  <section id="part-mass" hidden>
+
+    <div class="card">
+      <h2>Kilograms and grams</h2>
+      <p class="muted">Some packets of the same size together weigh the amount on the scale. Change it to grams, divide by the number of packets, then change back. 1 kg = 1000 g.</p>
+      <div class="controls">
+        <div class="control"><label for="kg">kg</label><input type="range" id="kg" min="0" max="9" value="7"><output id="kg-out">7</output></div>
+        <div class="control"><label for="g">g</label><input type="range" id="g" min="0" max="999" value="116"><output id="g-out">116</output></div>
+        <div class="control"><label for="pk">Packets</label><input type="range" id="pk" min="2" max="9" value="6"><output id="pk-out">6</output></div>
+        <button class="btn secondary" id="new-mass">🎲 New problem</button>
+      </div>
+      <div class="stage"><svg id="scale-svg" viewBox="0 0 640 220" aria-label="Weighing scale with packets"></svg></div>
+      <p class="readout" id="mass-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="w-q"></p>
+        <div class="choices" id="w-choices"></div>
+        <p class="feedback" id="w-feedback"></p>
+        <button class="btn" id="w-reveal" disabled>Share the weight</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Change everything to the smaller unit first (kg → g by × 1000), then add, subtract, multiply or divide, then change back.</p>
+        <p class="muted">6 packets weigh 7 kg 116 g = 7116 g. One packet = 7116 ÷ 6 = 1186 g = 1 kg 186 g.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-part">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✏️ Measure and weigh for real (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Questions follow the Telangana SCERT Class VI SA-II papers (April 2024). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const pick = arr => arr[randInt(0, arr.length-1)];
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const gcd = (a,b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a,b] = [b, a % b]; } return a; };
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  // Four different choices, the answer first (shuffled later).
+  function uniqueChoices(answer, others){
+    const out = [String(answer)];
+    for (const o of others){ const s = String(o); if (!out.includes(s)) out.push(s); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  // Four different whole-number choices (answer first): fills from the candidates, then nearby numbers.
+  function numChoices(answer, candidates){
+    const out = [answer];
+    for (const c of [...candidates, answer + 1, answer + 2, answer - 1, answer + 3, answer - 2, answer + 4]) { if (Number.isInteger(c) && c >= 0 && !out.includes(c)) out.push(c); if (out.length === 4) break; }
+    return out;
+  }
+  // A "Predict first" card: the reveal button stays off until a prediction is chosen.
+  function predict(box, options, right, onChoose){
+    box.replaceChildren();
+    options.forEach(([key, text]) => {
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = text; b.dataset.key = key;
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === String(right)) x.classList.add('right'); });
+        if (String(key) !== String(right)) b.classList.add('wrong');
+        onChoose(String(key) === String(right));
+      });
+      box.append(b);
+    });
+  }
+  function setFeedback(el, text, ok){ el.textContent = text; el.className = 'feedback' + (ok === true ? ' ok' : ok === false ? ' no' : ''); }
+  const params = new URLSearchParams(location.search);
+  const notice = m => { const n = document.getElementById('notice'); n.textContent = m; n.hidden = !m; };
+  // Embed options: embed, hidePart, hideOffline (true/1 or false/0) and parentOrigin.
+  const EMB = (() => {
+    const o = {embed: false, hidePart: false, hideOffline: false, parent: null, locked: false}, bad = [];
+    for (const k of ['embed', 'hidePart', 'hideOffline']){ if (!params.has(k)) continue; const v = params.get(k).toLowerCase(); if (v === 'true' || v === '1') o[k] = true; else if (v !== 'false' && v !== '0') bad.push(k); }
+    if (params.has('parentOrigin')){ try { const u = new URL(params.get('parentOrigin')); if (!/^https?:$/.test(u.protocol) || u.origin !== params.get('parentOrigin')) throw 0; o.parent = u.origin; } catch (e) { o.parent = 'blocked'; bad.push('parentOrigin (use an exact HTTP/HTTPS origin such as https://quiz.example.com)'); } }
+    if (o.embed) o.hideOffline = true;
+    o.bad = bad; return o;
+  })();
+  const intParam = (name, lo, hi, def) => { const v = parseInt(params.get(name), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+
+  const PARTS = [{"id": "length", "short": "kilometres and metres"}, {"id": "mass", "short": "kilograms and grams"}];
+  const APP_ID = "6-mathematics-measurement-units-of-length-and-mass-unit-converter-lab";
+
+  // ---------- helpers (pure, testable) ----------
+  const toSmall = (big, small) => big * 1000 + small;
+  const split = total => [Math.floor(total / 1000), total % 1000];
+  const both = (total, B, S) => { const [b, s] = split(total); return b ? (s ? `${b} ${B} ${s} ${S}` : `${b} ${B}`) : `${s} ${S}`; };
+  const dec3 = total => (total / 1000).toFixed(3).replace(/\.?0+$/, m => m.startsWith('.') ? '' : m);
+  const indian = n => n.toLocaleString('en-IN');
+
+  const state = {part:'length', km:intParam('km',0,9,6), m:intParam('m',0,999,25), lenShown:false, kg:intParam('kg',0,9,7), g:intParam('g',0,999,116), pk:intParam('packets',2,9,6), massShown:false, answered:0, correct:0};
+
+  // ---------- Part 1 ----------
+  function drawRoad(){
+    const svg = $('road-svg'); svg.replaceChildren();
+    const {km, m, lenShown} = state, total = toSmall(km, m), maxKm = Math.max(1, Math.ceil(total / 1000)), w = 560 / maxKm;
+    $('km').value = km; $('km-out').textContent = km; $('m').value = m; $('m-out').textContent = m;
+    svg.append(svgEl('rect', {x: 40, y: 60, width: 560, height: 24, fill: '#d1d5db', rx: 4}));
+    svg.append(svgEl('rect', {x: 40, y: 60, width: total / 1000 * w, height: 24, fill: '#60a5fa', rx: 4}));
+    for (let k = 0; k <= maxKm; k++){
+      svg.append(svgEl('line', {x1: 40 + k * w, y1: 54, x2: 40 + k * w, y2: 90, stroke: '#1f2937', 'stroke-width': 1.5}));
+      svg.append(svgEl('text', {x: 40 + k * w, y: 108, 'text-anchor': 'middle', 'font-size': 12, fill: '#1f2937'}, lenShown ? `${indian(k * 1000)} m` : `${k} km`));
+    }
+    svg.append(svgEl('text', {x: Math.min(600, Math.max(60, 40 + total / 1000 * w)), y: 44, 'text-anchor': 'middle', 'font-size': 22}, '🚶'));
+    svg.append(svgEl('text', {x: 40, y: 138, 'font-size': 13, fill: '#6b7280'}, `Each mark is 1 km = 1000 m`));
+    $('len-read').textContent = lenShown ? `${km} km ${m} m = ${km} × 1000 + ${m} = ${indian(total)} m = ${dec3(total)} km` : `${km} km ${m} m = ? m`;
+  }
+  function lenPredict(){
+    const {km, m} = state, total = toSmall(km, m), right = `${indian(total)} m`;
+    $('l-q').textContent = `Write ${km} km ${m} m in metres.`;
+    const opts = uniqueChoices(right, [`${km}${m} m`, `${indian(km * 100 + m)} m`, `${indian(km * 1000 + m * 10)} m`, `${indian(total + 1000)} m`]);
+    predict($('l-choices'), shuffle(opts).map(o => [o, o]), right, ok => { setFeedback($('l-feedback'), ok ? 'Good prediction! Convert it to check.' : 'Let us convert it and see.', ok); $('l-reveal').disabled = false; });
+    setFeedback($('l-feedback'), ''); $('l-reveal').disabled = true; $('l-reveal').textContent = 'Convert it';
+  }
+  function resetLen(){ state.lenShown = false; drawRoad(); lenPredict(); }
+  $('km').addEventListener('input', e => { state.km = Number(e.target.value); resetLen(); });
+  $('m').addEventListener('input', e => { state.m = Number(e.target.value); resetLen(); });
+  $('new-len').addEventListener('click', () => { state.km = randInt(1, 9); state.m = pick([randInt(1, 9), randInt(10, 99), randInt(100, 999)]); resetLen(); });
+  $('l-reveal').addEventListener('click', () => { state.lenShown = true; drawRoad(); const t = toSmall(state.km, state.m); setFeedback($('l-feedback'), `${state.km} km = ${indian(state.km * 1000)} m, plus ${state.m} m = ${indian(t)} m.`, true); $('l-reveal').textContent = '✓ Converted'; $('l-reveal').disabled = true; });
+
+  // ---------- Part 2 ----------
+  function drawScale(){
+    const svg = $('scale-svg'); svg.replaceChildren();
+    const {kg, g, pk, massShown} = state, total = toSmall(kg, g), each = total / pk;
+    ['kg', 'g', 'pk'].forEach(id => { $(id).value = state[id]; $(id + '-out').textContent = state[id]; });
+    // scale body and dial
+    svg.append(svgEl('rect', {x: 60, y: 150, width: 220, height: 50, rx: 10, fill: '#e5e7eb', stroke: '#6b7280'}));
+    svg.append(svgEl('rect', {x: 40, y: 135, width: 260, height: 14, rx: 4, fill: '#9ca3af'}));
+    svg.append(svgEl('rect', {x: 120, y: 160, width: 100, height: 30, rx: 4, fill: '#111827'}));
+    svg.append(svgEl('text', {x: 170, y: 181, 'text-anchor': 'middle', 'font-size': 15, 'font-family': 'monospace', fill: '#4ade80'}, massShown ? `${indian(total)} g` : `${kg}.${String(g).padStart(3, '0')} kg`));
+    const pw = Math.min(40, 240 / pk);
+    for (let i = 0; i < pk; i++){ const x = 50 + i * pw * 1.05, y = 95; svg.append(svgEl('rect', {x, y, width: pw - 2, height: 40, rx: 4, fill: '#fbbf24', stroke: '#92400e'})); }
+    if (massShown){
+      svg.append(svgEl('text', {x: 330, y: 70, 'font-size': 15, 'font-weight': 700, fill: '#1f2937'}, `${kg} kg ${g} g = ${indian(total)} g`));
+      svg.append(svgEl('text', {x: 330, y: 100, 'font-size': 15, 'font-weight': 700, fill: '#1f2937'}, `${indian(total)} g ÷ ${pk} = ${Number.isInteger(each) ? indian(each) : each.toFixed(1)} g`));
+      svg.append(svgEl('rect', {x: 340, y: 120, width: 44, height: 50, rx: 4, fill: '#fbbf24', stroke: '#92400e'}));
+      svg.append(svgEl('text', {x: 400, y: 152, 'font-size': 16, 'font-weight': 700, fill: '#16a34a'}, Number.isInteger(each) ? `= ${both(each, 'kg', 'g')}` : `≈ ${each.toFixed(1)} g`));
+    }
+    $('mass-read').textContent = massShown ? `One packet = ${Number.isInteger(each) ? both(each, 'kg', 'g') : each.toFixed(1) + ' g'}` : `${pk} packets weigh ${kg} kg ${g} g. What does one packet weigh?`;
+  }
+  function massPredict(){
+    const {kg, g, pk} = state, total = toSmall(kg, g), each = total / pk;
+    const right = Number.isInteger(each) ? both(each, 'kg', 'g') : `${each.toFixed(1)} g`;
+    $('w-q').textContent = `The total weight of ${pk} biscuit packets of the same size is ${kg} kg ${g} g. What is the weight of each packet?`;
+    const wrongs = [`${Math.floor(kg / pk)} kg ${Math.round(g / pk)} g`, both(Math.round(total / pk) + 100, 'kg', 'g'), both(total * pk, 'kg', 'g'), both(Math.max(1, Math.round(each) - 10), 'kg', 'g')];
+    const opts = uniqueChoices(right, wrongs);
+    predict($('w-choices'), shuffle(opts).map(o => [o, o]), right, ok => { setFeedback($('w-feedback'), ok ? 'Good prediction! Share the weight to check.' : 'Let us change to grams and share.', ok); $('w-reveal').disabled = false; });
+    setFeedback($('w-feedback'), ''); $('w-reveal').disabled = true; $('w-reveal').textContent = 'Share the weight';
+  }
+  function resetMass(){ state.massShown = false; drawScale(); massPredict(); }
+  ['kg', 'g', 'pk'].forEach(id => $(id).addEventListener('input', e => { state[id] = Number(e.target.value); resetMass(); }));
+  $('new-mass').addEventListener('click', () => { state.pk = randInt(2, 9); const each = randInt(150, 1400); const t = each * state.pk; if (t > 9999) return $('new-mass').click(); [state.kg, state.g] = split(t); resetMass(); });
+  $('w-reveal').addEventListener('click', () => { state.massShown = true; drawScale(); setFeedback($('w-feedback'), $('mass-read').textContent + '.', true); $('w-reveal').textContent = '✓ Shared'; $('w-reveal').disabled = true; });
+
+  // ---------- question banks ----------
+  const BANK = {
+    length: [
+      () => { const k = randInt(1, 9), m = randInt(1, 99); return {prompt:`Write ${k} km ${m} m in metres.`, answer:`${indian(toSmall(k, m))} m`, choices:uniqueChoices(`${indian(toSmall(k, m))} m`, [`${k}${m} m`, `${indian(k * 100 + m)} m`, `${indian(k * 1000 + m * 10)} m`]), explain:`${k} × 1000 + ${m} = ${indian(toSmall(k, m))} m.`}; },
+      () => { const a = [randInt(1, 6), randInt(10, 500)], b = [randInt(1, 4), randInt(10, 500)], c = [randInt(0, 2), randInt(10, 400)], t = toSmall(...a) + toSmall(...b) + toSmall(...c); return {prompt:`Abhijeet travelled ${a[0]} km ${a[1]} m by bus, ${b[0]} km ${b[1]} m by car and ${c[0]} km ${c[1]} m on foot. How far did he travel in all?`, answer:both(t, 'km', 'm'), choices:uniqueChoices(both(t, 'km', 'm'), [both(t + 1000, 'km', 'm'), `${a[0] + b[0] + c[0]} km ${a[1] + b[1] + c[1] > 999 ? a[1] + b[1] + c[1] - 1000 : a[1] + b[1] + c[1] + 10} m`, both(t - 100, 'km', 'm')]), explain:`In metres: ${indian(toSmall(...a))} + ${indian(toSmall(...b))} + ${indian(toSmall(...c))} = ${indian(t)} m = ${both(t, 'km', 'm')}.`}; },
+      () => { const m = randInt(2, 9); return {prompt:`${m * 1000} m = ? km`, answer:`${m} km`, choices:uniqueChoices(`${m} km`, [`${m * 10} km`, `${m * 100} km`, `0.${m} km`]), explain:`Divide by 1000: ${m * 1000} ÷ 1000 = ${m} km.`}; },
+      () => ({prompt:'8 m = ___ km', answer:'0.008 km', choices:['0.008 km','0.8 km','0.08 km','8000 km'], explain:'8 m is 8 thousandths of a km: 8 ÷ 1000 = 0.008 km.'}),
+      () => { const c = randInt(2, 9); return {prompt:`How many centimetres are there in ${c} m?`, answer:`${c * 100} cm`, choices:uniqueChoices(`${c * 100} cm`, [`${c * 10} cm`, `${c * 1000} cm`, `${c} cm`]), explain:`1 m = 100 cm, so ${c} m = ${c * 100} cm.`}; }
+    ],
+    mass: [
+      () => { const n = randInt(2, 8), each = randInt(200, 1300), t = n * each; return {prompt:`The total weight of ${n} packets of the same size is ${both(t, 'kg', 'g')}. What is the weight of each packet?`, answer:both(each, 'kg', 'g'), choices:uniqueChoices(both(each, 'kg', 'g'), [both(each + 100, 'kg', 'g'), both(t * n, 'kg', 'g'), both(Math.max(1, each - 50), 'kg', 'g')]), explain:`${both(t, 'kg', 'g')} = ${indian(t)} g. ${indian(t)} ÷ ${n} = ${indian(each)} g = ${both(each, 'kg', 'g')}.`}; },
+      () => { const k = randInt(1, 9), g = randInt(5, 950); return {prompt:`Write ${k} kg ${g} g in grams.`, answer:`${indian(toSmall(k, g))} g`, choices:uniqueChoices(`${indian(toSmall(k, g))} g`, [`${k}${g} g`, `${indian(k * 100 + g)} g`, `${indian(k * 1000 + g * 10)} g`]), explain:`${k} × 1000 + ${g} = ${indian(toSmall(k, g))} g.`}; },
+      () => { const a = randInt(1500, 5000), b = randInt(500, 1400); return {prompt:`A bag has ${both(a, 'kg', 'g')} of rice. ${both(b, 'kg', 'g')} is used. How much is left?`, answer:both(a - b, 'kg', 'g'), choices:uniqueChoices(both(a - b, 'kg', 'g'), [both(a + b, 'kg', 'g'), both(a - b + 1000, 'kg', 'g'), both(Math.abs(a - b - 100), 'kg', 'g')]), explain:`${indian(a)} g − ${indian(b)} g = ${indian(a - b)} g = ${both(a - b, 'kg', 'g')}.`}; },
+      () => ({prompt:'Which is heavier: 1 kg 50 g or 1500 g?', answer:'1500 g', choices:['1500 g','1 kg 50 g','They are equal','Cannot tell'], explain:'1 kg 50 g = 1050 g, which is less than 1500 g.'})
+    ]
+  };
+
+  const OFFLINE = {
+    length: {title:'Measure the school ground', materials:'A measuring tape or a 1 m string, chalk, a pencil.',
+      steps:['Measure the length of your classroom in metres and centimetres.', 'Change it to centimetres (1 m = 100 cm).',
+        'Walk around the school ground and estimate its length in metres. Then measure it with the tape.', 'Find how many rounds of the ground make 1 km (1000 m).', 'Write each measurement in two ways in the table.'],
+      head:['What was measured','In m and cm','In cm only','In km (decimal)'], rows:4},
+    mass: {title:'Weigh packets', materials:'A kitchen scale, 4 to 6 packets of the same kind (biscuits, salt, soap).',
+      steps:['Put all the packets on the scale together. Write the weight in kg and g.', 'Change it to grams.',
+        'Divide by the number of packets to find the weight of one packet.', 'Check by weighing one packet alone. Read the weight printed on the packet too.', 'Repeat with a different kind of packet.'],
+      head:['Packets','Total (kg, g)','Total (g)','One packet worked out (g)','One packet weighed (g)'], rows:4}
+  };
+  const ON_PART = {length: resetLen, mass: resetMass};
+  const EXPOSE = {toSmall, split, both, dec3};
+  function INIT(){}
+
+
+  // ---------- practice questions ----------
+  function makeQuestions(part){
+    return shuffle(BANK[part]).slice(0, 3).map(f => { const q = f(); q.answer = String(q.answer); q.choices = shuffle(q.choices.map(String)); return q; });
+  }
+  // saved: questions from a restored snapshot ({prompt, choices, answer, explain, picked}); otherwise a new set.
+  function renderQuestions(saved){
+    state.qs = (saved || makeQuestions(state.part)).map(q => ({prompt: String(q.prompt), choices: q.choices.map(String), answer: String(q.answer), explain: String(q.explain), picked: q.picked == null ? null : String(q.picked)}));
+    const box = $('questions'); box.replaceChildren();
+    state.qs.forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      const show = ch => {
+        choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); if (x.textContent === ch && ch !== q.answer) x.classList.add('wrong'); });
+        const ok = ch === q.answer; setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
+      };
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => { if (q.picked != null) return; q.picked = ch; show(ch); updateScore(); });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+      if (q.picked != null) show(q.picked);
+    });
+    updateScore();
+  }
+  function counts(){ const answered = state.qs.filter(q => q.picked != null).length, correct = state.qs.filter(q => q.picked === q.answer).length; return {answered, correct}; }
+  function updateScore(){ const c = counts(); state.answered = c.answered; state.correct = c.correct; $('score').textContent = c.answered ? `— ${c.correct} / ${c.answered}` : ''; }
+
+  // ---------- offline activity and worksheet ----------
+  function renderOffline(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">${O.note || 'The printed worksheet has the steps and this table.'}</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:O.rows || 5}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${O.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p><ol style="font-size:10.5pt;margin:0 0 3mm;padding-left:6mm">${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${O.print ? O.print() : ''}
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching parts ----------
+  const PART_IDS = PARTS.map(p => p.id);
+  function setPart(part, saved){
+    if (!PART_IDS.includes(part)) part = PART_IDS[0];
+    if (EMB.hidePart && state.part && part !== state.part && EMB.locked) part = state.part;
+    state.part = part;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
+    PART_IDS.forEach(id => { $('part-' + id).hidden = id !== part; });
+    const i = PART_IDS.indexOf(part), nx = PARTS[(i + 1) % PARTS.length];
+    $('next-part').hidden = PARTS.length < 2 || EMB.hidePart;
+    $('next-part').textContent = i < PARTS.length - 1 ? `Next: ${nx.short} →` : `↺ Back to ${nx.short}`;
+    if (ON_PART[part]) ON_PART[part]();
+    renderQuestions(saved); renderOffline();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
+  $('new-questions').addEventListener('click', () => renderQuestions());
+  $('next-part').addEventListener('click', () => { const i = PART_IDS.indexOf(state.part); setPart(PART_IDS[(i + 1) % PART_IDS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  // ---------- embedding in a quiz page (same message protocol as Math Blocks) ----------
+  function snapshot(){ return JSON.stringify({app: APP_ID, version: 1, config: {part: state.part}, questions: state.qs}); }
+  function assessment(){
+    const {answered, correct} = counts(), total = state.qs.length, next = state.qs.findIndex(q => q.picked == null);
+    return {complete: answered === total, matched: correct, total, next: next < 0 ? null : next + 1,
+      message: answered === total ? `${correct} of ${total} correct.` : `Answer question ${next + 1} of ${total}.`};
+  }
+  function result(){ const {answered, correct} = counts(); return answered === state.qs.length ? {part: state.part, correct, total: state.qs.length, score: correct / state.qs.length} : null; }
+  function restore(code){
+    if (code === '') return;
+    let d; try { d = JSON.parse(code); } catch (e) { throw new Error('saved work is not valid JSON'); }
+    if (!d || d.app !== APP_ID || d.version !== 1) throw new Error('saved work is for a different activity');
+    if (!Array.isArray(d.questions) || !d.questions.length || d.questions.some(q => !q || typeof q.prompt !== 'string' || !Array.isArray(q.choices) || !q.choices.includes(q.answer))) throw new Error('saved questions are incomplete');
+    const part = EMB.hidePart ? state.part : (d.config && d.config.part);
+    setPart(part, d.questions);
+  }
+  let initialized = false;
+  window.addEventListener('message', event => {
+    if (window.parent === window || event.source !== window.parent || !/^https?:\/\//.test(event.origin) || (EMB.parent && event.origin !== EMB.parent)) return;
+    const data = event.data;
+    if (data && data.type === 'LEVELUP_CODE_INIT' && typeof data.code === 'string' && !initialized){
+      try { restore(data.code); initialized = true; notice(''); event.source.postMessage({type: 'LEVELUP_CODE_INIT_ACK', ok: true}, event.origin); }
+      catch (error) { notice('Could not open saved work: ' + error.message); event.source.postMessage({type: 'LEVELUP_CODE_INIT_ACK', ok: false, error: error.message}, event.origin); }
+      return;
+    }
+    if (!data || data.type !== 'LEVELUP_CODE_REQUEST' || !Number.isSafeInteger(data.requestId)) return;
+    event.source.postMessage({type: 'LEVELUP_CODE_RESPONSE', requestId: data.requestId, code: snapshot(), config: {part: state.part}, assessment: assessment(), result: result()}, event.origin);
+  });
+
+  window.__unitConverterLab = Object.assign({makeQuestions, state, setPart, snapshot, assessment, restore}, EXPOSE);
+  if (EMB.embed) document.body.classList.add('embed');
+  if (EMB.hideOffline) $('offline').hidden = true;
+  if (EMB.hidePart && $('tab-' + PART_IDS[0])) document.querySelector('.tabs').hidden = true;
+  if (EMB.bad.length) notice('Check these URL settings: ' + EMB.bad.join(', ') + '.');
+  INIT();
+  setPart((params.get('part') || '').toLowerCase());
+  EMB.locked = true;
+  if (window.parent !== window && EMB.parent && EMB.parent !== 'blocked') window.parent.postMessage({type: 'LEVELUP_CODE_READY', app: APP_ID, version: 1}, EMB.parent);
+})();
+</script>
+</body>
+</html>
