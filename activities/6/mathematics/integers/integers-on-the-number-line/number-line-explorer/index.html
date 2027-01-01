@@ -324,15 +324,15 @@
       svg.append(svgEl('line', {x1: x, y1: v === 0 ? 68 : 73, x2: x, y2: v === 0 ? 92 : 87, stroke: '#1f2937', 'stroke-width': v === 0 ? 2.5 : 1.5}));
       svg.append(svgEl('text', {x, y: 108, 'text-anchor': 'middle', 'font-size': 12, fill: v < 0 ? '#e11d48' : v > 0 ? '#2563eb' : '#1f2937', 'font-weight': v === 0 ? 700 : 400}, fmt(v)));
     }
-    svg.append(svgEl('text', {x: X0, y: 135, 'font-size': 11, fill: '#e11d48'}, '← smaller (negative)'));
-    svg.append(svgEl('text', {x: X0 + W, y: 135, 'text-anchor': 'end', 'font-size': 11, fill: '#2563eb'}, 'bigger (positive) →'));
+    svg.append(svgEl('text', {x: X0, y: 147, 'font-size': 11, fill: '#e11d48'}, '← smaller (negative)'));
+    svg.append(svgEl('text', {x: X0 + W, y: 147, 'text-anchor': 'end', 'font-size': 11, fill: '#2563eb'}, 'bigger (positive) →'));
   }
   const dot = (svg, v, col, label, y = 80) => { svg.append(svgEl('circle', {cx: xOf(v), cy: y, r: 9, fill: col, stroke: '#1f2937', 'stroke-width': 1.5})); if (label) svg.append(svgEl('text', {x: xOf(v), y: y - 16, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: col}, label)); };
 
   // ---------- Part 1 ----------
   function drawOrder(){
     const svg = $('order-svg'); svg.replaceChildren(); baseLine(svg);
-    state.marks.forEach(v => dot(svg, v, '#f59e0b', fmt(v)));
+    state.marks.filter(v => !(state.plotted && state.set.includes(v))).forEach(v => dot(svg, v, '#f59e0b', fmt(v)));
     if (state.plotted) state.set.forEach(v => dot(svg, v, '#16a34a', fmt(v)));
     if (state.plotted){ const s = state.set.slice().sort((a, b) => a - b); $('order-read').textContent = `Left to right: ${s.map(fmt).join(' < ')}`; }
     else $('order-read').textContent = state.marks.length ? `Markers: ${state.marks.slice().sort((a, b) => a - b).map(fmt).join(' < ')}` : 'Tap the line to drop a marker.';
@@ -378,7 +378,7 @@
       $('step-read').textContent = b.length ? `Integers between ${fmt(from)} and ${fmt(to)}: ${b.map(fmt).join(', ')} (${b.length} integer${b.length === 1 ? '' : 's'})` : `There are no integers between ${fmt(from)} and ${fmt(to)}.`;
       return;
     }
-    dot(svg, n, '#4f46e5', hop ? '' : fmt(n)); if (hop) svg.append(svgEl('text', {x: xOf(n), y: 128, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#4f46e5'}, `start ${fmt(n)}`));
+    dot(svg, n, '#4f46e5', hop ? '' : fmt(n)); if (hop) svg.append(svgEl('text', {x: xOf(n), y: 126, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#4f46e5'}, `start ${fmt(n)}`));
     if (hop){
       const m = hop === 'succ' ? n + 1 : n - 1;
       if (m >= MIN && m <= MAX){ svg.append(svgEl('path', {d: `M${xOf(n)} 70 Q${(xOf(n) + xOf(m)) / 2} 30 ${xOf(m)} 70`, fill: 'none', stroke: '#16a34a', 'stroke-width': 2.5})); dot(svg, m, '#16a34a', '', 80); svg.append(svgEl('text', {x: xOf(m), y: 36, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#16a34a'}, fmt(m))); }
