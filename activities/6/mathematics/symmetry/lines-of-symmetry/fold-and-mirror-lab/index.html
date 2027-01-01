@@ -356,19 +356,26 @@
 
   // ---------- Part 1: shapes ----------
   Object.keys(SHAPES).forEach(k => $('shape').append(new Option(k, k)));
-  const toScr = p => [200 + p[0], 150 + p[1]];
-  function lineAt(c, deg){ const t = -deg * Math.PI / 180, L = 190, x = 200 + c[0], y = 150 + c[1]; return {x1: x - L * Math.cos(t), y1: y - L * Math.sin(t), x2: x + L * Math.cos(t), y2: y + L * Math.sin(t)}; }
+  // The fold line through the centre, cut where it meets the edge of the picture.
+  function lineAt(c, deg){
+    const t = -deg * Math.PI / 180, dx = Math.cos(t), dy = Math.sin(t), x = 200 + c[0], y = 150 + c[1];
+    const lim = (p, d, lo, hi) => d > 1e-9 ? [(lo - p) / d, (hi - p) / d] : d < -1e-9 ? [(hi - p) / d, (lo - p) / d] : [-1e9, 1e9];
+    const [ax, bx] = lim(x, dx, 4, 396), [ay, by] = lim(y, dy, 4, 296), s0 = Math.max(ax, ay), s1 = Math.min(bx, by);
+    return {x1: x + s0 * dx, y1: y + s0 * dy, x2: x + s1 * dx, y2: y + s1 * dy};
+  }
   function drawShape(){
     const svg = $('shape-svg'); svg.replaceChildren();
-    const P = SHAPES[state.shape], c = centroid(P);
+    const P = SHAPES[state.shape], c = centroid(P), far = Math.max(...P.map(p => Math.hypot(p[0] - c[0], p[1] - c[1]))), k = Math.min(1, 138 / far);
+    // centre the shape on its centroid and shrink it if needed, so any fold (or its reflection) stays inside the picture
+    const toScr = p => [200 + (p[0] - c[0]) * k, 150 + (p[1] - c[1]) * k];
     $('shape').value = state.shape; $('angle').value = state.angle; $('angle-out').textContent = state.angle + '°';
     svg.append(svgEl('polygon', {points: P.map(p => toScr(p).join(',')).join(' '), fill: '#bfdbfe', stroke: '#1e3a8a', 'stroke-width': 3}));
-    if (state.showAll) symmetryLines(P).forEach(d => svg.append(svgEl('line', {...lineAt(c, d), stroke: '#16a34a', 'stroke-width': 2.5, 'stroke-dasharray': '8 5'})));
+    if (state.showAll) symmetryLines(P).forEach(d => svg.append(svgEl('line', {...lineAt([0, 0], d), stroke: '#16a34a', 'stroke-width': 2.5, 'stroke-dasharray': '8 5'})));
     if (state.folded){
       const R = P.map(p => reflect(p, c, state.angle));
       svg.append(svgEl('polygon', {points: R.map(p => toScr(p).join(',')).join(' '), fill: 'rgba(244,63,94,.35)', stroke: '#e11d48', 'stroke-width': 2}));
     }
-    svg.append(svgEl('line', {...lineAt(c, state.angle), stroke: '#b45309', 'stroke-width': 2, 'stroke-dasharray': '4 4'}));
+    svg.append(svgEl('line', {...lineAt([0, 0], state.angle), stroke: '#b45309', 'stroke-width': 2, 'stroke-dasharray': '4 4'}));
     if (state.folded){
       const ok = isSymmetryLine(P, state.angle);
       $('fold-read').textContent = ok ? `✓ The two halves match: this fold line is a line of symmetry.` : `✗ The folded half does not cover the other half: not a line of symmetry.`;
