@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divisibility Detective — Divisibility Rules</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-factors-and-multiples-divisibility-rules-divisibility-detective",
+  "order": 330,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Factors and Multiples",
+  "subtopic": "Divisibility Rules",
+  "title": "Divisibility Detective — Divisibility Rules",
+  "description": "Type a number and tap 2, 3, 4, 5, 6, 8, 9, 10 or 11 to see which digits each divisibility rule looks at, with long division to check, then find the smallest number to add to make a number divisible by walking a number line. Predict before each reveal, practise with checked questions, and play with digit cards using a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "part=test&n=726352",
+  "supported_url_parameters": {
+    "part": {
+      "type": "string",
+      "default": "test",
+      "values": [
+        "test",
+        "make"
+      ],
+      "behavior": "Opens testing a number or making a number divisible."
+    },
+    "n": {
+      "type": "integer",
+      "default": 726352,
+      "min": 1,
+      "max": 999999999,
+      "behavior": "Number to test."
+    },
+    "base": {
+      "type": "integer",
+      "default": 123,
+      "min": 10,
+      "max": 9999,
+      "behavior": "Number to make divisible."
+    },
+    "by": {
+      "type": "integer",
+      "default": 6,
+      "values": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        9,
+        10
+      ],
+      "behavior": "Divisor for making the number divisible."
+    },
+    "embed": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Embedded view for a quiz page: hides the header, footer and offline section."
+    },
+    "hidePart": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide the part tabs and Next button; the activity stays on the part given by part. Restored work keeps the launch part."
+    },
+    "hideOffline": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide the offline activity and worksheet section."
+    },
+    "parentOrigin": {
+      "type": "string",
+      "description": "Optional exact trusted HTTP/HTTPS parent origin without a trailing slash. Restricts parent messaging and enables a readiness notification."
+    }
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:140px}
+  .control input[type=number]{width:5.5em;font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .control output{min-width:2.5em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:.95rem}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{display:flex;justify-content:center;overflow:hidden}
+  .stage svg{width:100%;max-width:640px;height:auto;touch-action:none;user-select:none}
+  .readout{font-size:1.05rem;font-weight:700;margin:8px 0 0;min-height:1.5em;text-align:center}
+  .challenge{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  [hidden]{display:none!important}
+  body.embed header,body.embed footer{display:none}
+  body.embed .tabs{margin-top:0}
+  body.embed main{padding-top:10px}
+  .notice{margin:0 0 12px;padding:10px 12px;border:1px solid #e4c385;border-radius:10px;background:#fff4d6}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+    #print-sheet svg{max-width:100%}
+  }
+
+  .control select{font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .divs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+  .div-btn.on{background:var(--accent);color:#fff}
+  .digits{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+  .dg{display:inline-flex;align-items:center;justify-content:center;width:2.2em;height:2.6em;border:2px solid #cbd5e1;border-radius:8px;font-size:1.4rem;font-weight:700;background:#fff}
+  .dg.hot{background:#fef3c7;border-color:#b45309}
+  .dg.hot2{background:#e0e7ff;border-color:#4f46e5}
+  .dg.dim{opacity:.35}
+</style>
+</head>
+<body>
+<header>
+  <h1>Divisibility Detective</h1>
+  <p>Class VI · Factors and Multiples · Divisibility Rules — test a number with rules instead of dividing.</p>
+</header>
+<main>
+  <p class="notice" id="notice" hidden></p>
+  <div class="tabs" role="tablist" aria-label="Part">
+    <button class="tab" role="tab" id="tab-test" data-part="test" aria-selected="true">1. Test a number<small>Which digits does each rule use?</small></button>
+    <button class="tab" role="tab" id="tab-make" data-part="make" aria-selected="false">2. Make it divisible<small>Smallest number to add</small></button>
+  </div>
+  <section id="part-test">
+
+    <div class="card">
+      <h2>Test a number without dividing</h2>
+      <p class="muted">Type a number, then tap a divisor. The rule looks only at some digits. Then the long division checks that the rule was right.</p>
+      <div class="controls">
+        <div class="control"><label for="num">Number</label><input type="number" id="num" min="1" max="999999999" value="726352" style="width:9em"></div>
+        <button class="btn secondary" id="new-num">🎲 New number</button>
+      </div>
+      <div class="divs" id="divs"></div>
+      <div class="digits" id="digits" aria-live="polite"></div>
+      <p class="readout" id="rule-read"></p>
+      <p class="muted" id="rule-check" style="text-align:center"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="t-q"></p>
+        <div class="choices" id="t-choices"></div>
+        <p class="feedback" id="t-feedback"></p>
+        <button class="btn" id="t-reveal" disabled>Use the rule</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">2, 5, 10: look at the last digit. 4: last two digits. 8: last three digits. 3 and 9: add all the digits. 6: test 2 and 3. 11: difference of the sums of alternate digits is 0 or a multiple of 11.</p>
+        <p class="muted">726352: the last three digits 352 = 8 × 44, so 726352 is divisible by 8 (and so by 4 and 2 too).</p>
+      </div>
+    </div>
+  </section>
+  <section id="part-make" hidden>
+
+    <div class="card">
+      <h2>Make a number divisible</h2>
+      <p class="muted">Find the smallest number to add so that the new number is divisible. Walk along the number line: the first multiple you reach is the answer.</p>
+      <div class="controls">
+        <div class="control"><label for="base">Number</label><input type="number" id="base" min="10" max="9999" value="123" style="width:6em"></div>
+        <div class="control"><label for="by">Divisible by</label><select id="by"><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>9</option><option>10</option></select></div>
+        <button class="btn secondary" id="new-make">🎲 New problem</button>
+      </div>
+      <div class="stage"><svg id="line-svg" viewBox="0 0 640 140" aria-label="Number line"></svg></div>
+      <p class="readout" id="make-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="k-q"></p>
+        <div class="choices" id="k-choices"></div>
+        <p class="feedback" id="k-feedback"></p>
+        <button class="btn" id="k-reveal" disabled>Walk the number line</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Divide and look at the remainder r. The smallest number to add is (divisor − r), or 0 if r = 0. The smallest number to subtract is r.</p>
+        <p class="muted">123 ÷ 6 = 20 remainder 3. Add 6 − 3 = 3: 123 + 3 = 126 = 6 × 21. 126 is even and 1 + 2 + 6 = 9 is a multiple of 3.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-part">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✏️ Play with digit cards (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Questions follow the Telangana SCERT Class VI SA-I and SA-II papers (2024). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const pick = arr => arr[randInt(0, arr.length-1)];
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const gcd = (a,b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a,b] = [b, a % b]; } return a; };
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  // Four different choices, the answer first (shuffled later).
+  function uniqueChoices(answer, others){
+    const out = [String(answer)];
+    for (const o of others){ const s = String(o); if (!out.includes(s)) out.push(s); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  // Four different whole-number choices (answer first): fills from the candidates, then nearby numbers.
+  function numChoices(answer, candidates){
+    const out = [answer];
+    for (const c of [...candidates, answer + 1, answer + 2, answer - 1, answer + 3, answer - 2, answer + 4]) { if (Number.isInteger(c) && c >= 0 && !out.includes(c)) out.push(c); if (out.length === 4) break; }
+    return out;
+  }
+  // A "Predict first" card: the reveal button stays off until a prediction is chosen.
+  function predict(box, options, right, onChoose){
+    box.replaceChildren();
+    options.forEach(([key, text]) => {
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = text; b.dataset.key = key;
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === String(right)) x.classList.add('right'); });
+        if (String(key) !== String(right)) b.classList.add('wrong');
+        onChoose(String(key) === String(right));
+      });
+      box.append(b);
+    });
+  }
+  function setFeedback(el, text, ok){ el.textContent = text; el.className = 'feedback' + (ok === true ? ' ok' : ok === false ? ' no' : ''); }
+  const params = new URLSearchParams(location.search);
+  const notice = m => { const n = document.getElementById('notice'); n.textContent = m; n.hidden = !m; };
+  // Embed options: embed, hidePart, hideOffline (true/1 or false/0) and parentOrigin.
+  const EMB = (() => {
+    const o = {embed: false, hidePart: false, hideOffline: false, parent: null, locked: false}, bad = [];
+    for (const k of ['embed', 'hidePart', 'hideOffline']){ if (!params.has(k)) continue; const v = params.get(k).toLowerCase(); if (v === 'true' || v === '1') o[k] = true; else if (v !== 'false' && v !== '0') bad.push(k); }
+    if (params.has('parentOrigin')){ try { const u = new URL(params.get('parentOrigin')); if (!/^https?:$/.test(u.protocol) || u.origin !== params.get('parentOrigin')) throw 0; o.parent = u.origin; } catch (e) { o.parent = 'blocked'; bad.push('parentOrigin (use an exact HTTP/HTTPS origin such as https://quiz.example.com)'); } }
+    if (o.embed) o.hideOffline = true;
+    o.bad = bad; return o;
+  })();
+  const intParam = (name, lo, hi, def) => { const v = parseInt(params.get(name), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+
+  const PARTS = [{"id": "test", "short": "testing a number"}, {"id": "make", "short": "making it divisible"}];
+  const APP_ID = "6-mathematics-factors-and-multiples-divisibility-rules-divisibility-detective";
+
+  // ---------- rules (pure, testable) ----------
+  const digitsOf = n => String(n).split('').map(Number);
+  const digitSum = n => digitsOf(n).reduce((a, b) => a + b, 0);
+  function altDiff(n){ const d = digitsOf(n).reverse(); let odd = 0, even = 0; d.forEach((x, i) => { if (i % 2 === 0) odd += x; else even += x; }); return {odd, even, diff: Math.abs(odd - even)}; }
+  // Each rule says which digits to look at (from the right), what to check, and its verdict.
+  function rule(n, k){
+    const s = String(n), last = Number(s.slice(-1)), l2 = Number(s.slice(-2)), l3 = Number(s.slice(-3));
+    switch (k){
+      case 2: return {mark: 1, text: `Last digit ${last} is ${last % 2 === 0 ? 'even' : 'odd'}`, yes: last % 2 === 0};
+      case 5: return {mark: 1, text: `Last digit is ${last}: ${last === 0 || last === 5 ? 'it is 0 or 5' : 'it is not 0 or 5'}`, yes: last === 0 || last === 5};
+      case 10: return {mark: 1, text: `Last digit is ${last}: ${last === 0 ? 'it is 0' : 'it is not 0'}`, yes: last === 0};
+      case 4: return {mark: 2, text: `Last two digits ${s.slice(-2)}${s.slice(-2) !== String(l2) ? ` = ${l2}` : ''}: ${l2 % 4 === 0 ? `${l2} = 4 × ${l2 / 4}` : `${l2} is not a multiple of 4`}`, yes: l2 % 4 === 0};
+      case 8: return {mark: 3, text: `Last three digits ${s.slice(-3)}${s.slice(-3) !== String(l3) ? ` = ${l3}` : ''}: ${l3 % 8 === 0 ? `${l3} = 8 × ${l3 / 8}` : `${l3} is not a multiple of 8`}`, yes: l3 % 8 === 0};
+      case 3: case 9: { const t = digitSum(n); return {mark: 'all', text: `Digit sum ${digitsOf(n).join(' + ')} = ${t}: ${t % k === 0 ? `a multiple of ${k}` : `not a multiple of ${k}`}`, yes: t % k === 0}; }
+      case 6: { const a = rule(n, 2), b = rule(n, 3); return {mark: 'all', text: `By 2? ${a.yes ? 'yes' : 'no'} (${a.text.toLowerCase()}). By 3? ${b.yes ? 'yes' : 'no'} (digit sum ${digitSum(n)}). Need both.`, yes: a.yes && b.yes}; }
+      case 11: { const r = altDiff(n); return {mark: 'alt', text: `Alternate digits: ${r.odd} and ${r.even}, difference ${r.diff}: ${r.diff % 11 === 0 ? '0 or a multiple of 11' : 'not 0 or a multiple of 11'}`, yes: r.diff % 11 === 0}; }
+    }
+  }
+  const DIVS = [2, 3, 4, 5, 6, 8, 9, 10, 11];
+  const toAdd = (n, k) => (k - n % k) % k;
+
+  const state = {part:'test', n:intParam('n',1,999999999,726352), k:null, tq:null, base:intParam('base',10,9999,123), by:6, walked:false, answered:0, correct:0};
+  const byP = parseInt(params.get('by'), 10); if ([2, 3, 4, 5, 6, 9, 10].includes(byP)) state.by = byP;
+
+  // ---------- Part 1 ----------
+  $('divs').innerHTML = DIVS.map(k => `<button class="btn secondary div-btn" data-k="${k}">÷ ${k}</button>`).join('');
+  function drawTest(){
+    const {n, k} = state, s = String(n);
+    $('num').value = n;
+    document.querySelectorAll('.div-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.k) === k));
+    const r = k ? rule(n, k) : null;
+    $('digits').innerHTML = s.split('').map((d, i) => {
+      const fromRight = s.length - 1 - i;
+      let cls = '';
+      if (r){ if (r.mark === 'all') cls = 'hot'; else if (r.mark === 'alt') cls = fromRight % 2 === 0 ? 'hot' : 'hot2'; else if (fromRight < r.mark) cls = 'hot'; else cls = 'dim'; }
+      return `<span class="dg ${cls}">${d}</span>`;
+    }).join('');
+    if (!r){ $('rule-read').textContent = 'Tap a divisor to use its rule.'; $('rule-check').textContent = ''; return; }
+    $('rule-read').textContent = `${r.text} → ${n} is ${r.yes ? '' : 'NOT '}divisible by ${k}.`;
+    $('rule-read').style.color = r.yes ? '#16a34a' : '#e11d48';
+    $('rule-check').textContent = `Check by dividing: ${n} ÷ ${k} = ${Math.floor(n / k)} remainder ${n % k}.`;
+  }
+  $('divs').addEventListener('click', e => { const b = e.target.closest('.div-btn'); if (!b) return; state.k = Number(b.dataset.k); drawTest(); });
+  $('num').addEventListener('change', e => { const v = Math.round(Number(e.target.value)); state.n = Number.isFinite(v) && v >= 1 ? Math.min(999999999, v) : 726352; resetTest(); });
+  $('new-num').addEventListener('click', () => { const k = pick(DIVS); state.n = Math.random() < .6 ? k * randInt(1000, 99999) : randInt(10000, 999999); resetTest(); });
+  function testPredict(){
+    const k = pick([3, 4, 6, 8, 9, 11]); state.tq = k; const yes = rule(state.n, k).yes;
+    $('t-q').textContent = `Is ${state.n} divisible by ${k}?`;
+    predict($('t-choices'), [['yes', 'Yes'], ['no', 'No']], yes ? 'yes' : 'no', ok => { setFeedback($('t-feedback'), ok ? 'Good prediction! Use the rule to check.' : 'Let us use the rule and see.', ok); $('t-reveal').disabled = false; });
+    setFeedback($('t-feedback'), ''); $('t-reveal').disabled = true; $('t-reveal').textContent = 'Use the rule';
+  }
+  function resetTest(){ state.k = null; drawTest(); testPredict(); }
+  $('t-reveal').addEventListener('click', () => { state.k = state.tq; drawTest(); const r = rule(state.n, state.tq); setFeedback($('t-feedback'), `${r.text}. So ${r.yes ? 'yes' : 'no'}.`, true); $('t-reveal').textContent = '✓ Checked'; $('t-reveal').disabled = true; });
+
+  // ---------- Part 2 ----------
+  function drawLine(){
+    const svg = $('line-svg'); svg.replaceChildren();
+    const {base, by, walked} = state, add = toAdd(base, by), span = 12, w = 580 / span;
+    $('base').value = base; $('by').value = String(by);
+    svg.append(svgEl('line', {x1: 20, y1: 70, x2: 620, y2: 70, stroke: '#1f2937', 'stroke-width': 2}));
+    for (let i = 0; i <= span; i++){
+      const v = base + i, x = 30 + i * w, isM = v % by === 0, hit = walked && i === add;
+      svg.append(svgEl('line', {x1: x, y1: 62, x2: x, y2: 78, stroke: '#1f2937', 'stroke-width': 1.5}));
+      if (walked && isM) svg.append(svgEl('circle', {cx: x, cy: 70, r: hit ? 11 : 7, fill: hit ? '#16a34a' : '#86efac', stroke: '#14532d'}));
+      svg.append(svgEl('text', {x, y: 100, 'text-anchor': 'middle', 'font-size': v > 999 ? 10 : 12, 'font-weight': i === 0 || hit ? 700 : 400, fill: hit ? '#16a34a' : '#1f2937'}, v));
+      if (i > 0 && i <= add && walked) svg.append(svgEl('path', {d: `M${x - w + 2} 55 q${w / 2 - 2} -22 ${w - 4} 0`, fill: 'none', stroke: '#2563eb', 'stroke-width': 2}));
+      if (i > 0 && i <= add && walked) svg.append(svgEl('text', {x: x - w / 2, y: 28, 'text-anchor': 'middle', 'font-size': 11, fill: '#2563eb'}, '+1'));
+    }
+    $('make-read').textContent = walked ? `${base} ÷ ${by} = ${Math.floor(base / by)} remainder ${base % by}. Add ${add}: ${base} + ${add} = ${base + add} = ${by} × ${(base + add) / by}.` : `What is the smallest number to add to ${base} so it becomes divisible by ${by}?`;
+  }
+  function makePredict(){
+    const {base, by} = state, add = toAdd(base, by);
+    $('k-q').textContent = `Find the smallest number that must be added to ${base}, so that it becomes exactly divisible by ${by}.`;
+    const opts = numChoices(add, [base % by, by, by - 1]);
+    predict($('k-choices'), opts.sort((a, b) => a - b).map(o => [o, o]), add, ok => { setFeedback($('k-feedback'), ok ? 'Good prediction! Walk the number line to check.' : 'Let us walk the number line.', ok); $('k-reveal').disabled = false; });
+    setFeedback($('k-feedback'), ''); $('k-reveal').disabled = true; $('k-reveal').textContent = 'Walk the number line';
+  }
+  function resetMake(){ state.walked = false; drawLine(); makePredict(); }
+  $('base').addEventListener('change', e => { const v = Math.round(Number(e.target.value)); state.base = Number.isFinite(v) ? Math.min(9999, Math.max(10, v)) : 123; resetMake(); });
+  $('by').addEventListener('change', e => { state.by = Number(e.target.value); resetMake(); });
+  $('new-make').addEventListener('click', () => { state.by = pick([3, 4, 6, 9]); do { state.base = randInt(100, 999); } while (state.base % state.by === 0); resetMake(); });
+  $('k-reveal').addEventListener('click', () => { state.walked = true; drawLine(); const a = toAdd(state.base, state.by); setFeedback($('k-feedback'), `Remainder ${state.base % state.by}, so add ${state.by} − ${state.base % state.by} = ${a}. ${state.base + a} is divisible by ${state.by}.`, true); $('k-reveal').textContent = '✓ Walked'; $('k-reveal').disabled = true; });
+
+  // ---------- question banks ----------
+  const BANK = {
+    test: [
+      () => { const n = randInt(1000, 99999) * 8 + pick([0, 0, 4]); const y = n % 8 === 0; return {prompt:`Is ${n} divisible by 8?`, answer:y ? 'Yes' : 'No', choices:['Yes', 'No', 'Only by 4', 'Cannot tell without dividing'], explain:`Last three digits ${String(n).slice(-3)}: ${y ? 'a' : 'not a'} multiple of 8.`}; },
+      () => { const n = randInt(100, 9999) * 3 + pick([0, 1]); const y = n % 3 === 0; return {prompt:`Is ${n} divisible by 3?`, answer:y ? 'Yes' : 'No', choices:['Yes', 'No', 'Only by 9', 'Cannot tell without dividing'], explain:`Digit sum = ${digitSum(n)}, ${y ? '' : 'not '}a multiple of 3.`}; },
+      () => { const opts = shuffle([2, 3, 4, 5, 9]); const k = opts[0]; let n; do { n = randInt(1000, 9999); } while (n % k === 0); const m = n + toAdd(n, k); const others = shuffle([m + 1, m + 2, m + 3, m - 1, m - 2, m - 3].filter(x => x % k)); return {prompt:`Which number is divisible by ${k}?`, answer:String(m), choices:uniqueChoices(m, others), explain:rule(m, k).text + '.'}; },
+      () => { const n = 11 * randInt(100, 9000); const r = altDiff(n); return {prompt:`For ${n}, the sums of alternate digits are ${r.odd} and ${r.even}. Is it divisible by 11?`, answer:'Yes', choices:['Yes', 'No', 'Only by 2', 'Cannot tell'], explain:`Difference ${r.diff} is ${r.diff === 0 ? '0' : 'a multiple of 11'}, so yes.`}; },
+      () => ({prompt:'A number is divisible by both 2 and 3. Then it is surely divisible by', answer:'6', choices:['6','5','9','4'], explain:'2 and 3 have no common factor, so divisible by both means divisible by 2 × 3 = 6.'}),
+      () => ({prompt:'Which digit can go in the blank so that 52_ is divisible by 5?', answer:'0 or 5', choices:['0 or 5','2 or 4','Any even digit','Only 5'], explain:'Divisible by 5 means the last digit is 0 or 5.'})
+    ],
+    make: [
+      () => { const k = pick([3, 4, 6, 9]); let n; do { n = randInt(100, 999); } while (n % k === 0); const a = toAdd(n, k); return {prompt:`What is the smallest number to add to ${n} to make it divisible by ${k}?`, answer:String(a), choices:uniqueChoices(a, [n % k, k, a + 1]), explain:`${n} ÷ ${k} leaves ${n % k}. Add ${k} − ${n % k} = ${a}.`}; },
+      () => { const k = pick([4, 6, 8, 9]); let n; do { n = randInt(100, 999); } while (n % k === 0); return {prompt:`What is the smallest number to subtract from ${n} to make it divisible by ${k}?`, answer:String(n % k), choices:uniqueChoices(n % k, [toAdd(n, k), k, n % k + 1]), explain:`The remainder of ${n} ÷ ${k} is ${n % k}; take it away to get ${n - n % k}.`}; },
+      () => { const n = randInt(10, 99) * 10 + randInt(1, 9); return {prompt:`Which is the nearest number above ${n} that is divisible by 10?`, answer:String(Math.ceil(n / 10) * 10), choices:uniqueChoices(Math.ceil(n / 10) * 10, [Math.floor(n / 10) * 10, n + 10, n + 1]), explain:`Numbers divisible by 10 end in 0. After ${n} comes ${Math.ceil(n / 10) * 10}.`}; },
+      () => ({prompt:'Find the smallest number to add to 123 so that it becomes exactly divisible by 6.', answer:'3', choices:['3','1','5','6'], explain:'123 ÷ 6 leaves 3. 123 + 3 = 126 = 6 × 21.'})
+    ]
+  };
+
+  const OFFLINE = {
+    test: {title:'Divisibility rule cards', materials:'Ten small paper cards with the digits 0–9, a pencil and paper.',
+      steps:['Pick five digit cards and make a five-digit number.', 'Use the rules to test it for 2, 3, 4, 5, 6, 8, 9, 10 and 11. Write ✓ or ✗.',
+        'Check two of your answers by long division.', 'Swap two cards. Which answers changed? Which did not (for example the digit sum)?', 'Make a number that is divisible by both 4 and 9.'],
+      head:['Number','2','3','4','5','6','8','9','10','11'], rows:5},
+    make: {title:'Make it divisible', materials:'A strip of paper marked as a number line, a pencil.',
+      steps:['Write a three-digit number at the start of your strip (for example 123).', 'Mark the next 12 numbers after it.',
+        'Circle the numbers divisible by 6 (even AND digit sum a multiple of 3).', 'Count the steps from your number to the first circled number: that is the smallest number to add.', 'Check with division: what remainder did you get?'],
+      head:['Number','Divisible by','Remainder','Smallest to add','New number'], rows:5}
+  };
+  const ON_PART = {test: resetTest, make: resetMake};
+  const EXPOSE = {rule, toAdd, digitSum, altDiff};
+  function INIT(){}
+
+
+  // ---------- practice questions ----------
+  function makeQuestions(part){
+    return shuffle(BANK[part]).slice(0, 3).map(f => { const q = f(); q.answer = String(q.answer); q.choices = shuffle(q.choices.map(String)); return q; });
+  }
+  // saved: questions from a restored snapshot ({prompt, choices, answer, explain, picked}); otherwise a new set.
+  function renderQuestions(saved){
+    state.qs = (saved || makeQuestions(state.part)).map(q => ({prompt: String(q.prompt), choices: q.choices.map(String), answer: String(q.answer), explain: String(q.explain), picked: q.picked == null ? null : String(q.picked)}));
+    const box = $('questions'); box.replaceChildren();
+    state.qs.forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      const show = ch => {
+        choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); if (x.textContent === ch && ch !== q.answer) x.classList.add('wrong'); });
+        const ok = ch === q.answer; setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
+      };
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => { if (q.picked != null) return; q.picked = ch; show(ch); updateScore(); });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+      if (q.picked != null) show(q.picked);
+    });
+    updateScore();
+  }
+  function counts(){ const answered = state.qs.filter(q => q.picked != null).length, correct = state.qs.filter(q => q.picked === q.answer).length; return {answered, correct}; }
+  function updateScore(){ const c = counts(); state.answered = c.answered; state.correct = c.correct; $('score').textContent = c.answered ? `— ${c.correct} / ${c.answered}` : ''; }
+
+  // ---------- offline activity and worksheet ----------
+  function renderOffline(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">${O.note || 'The printed worksheet has the steps and this table.'}</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:O.rows || 5}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${O.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p><ol style="font-size:10.5pt;margin:0 0 3mm;padding-left:6mm">${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${O.print ? O.print() : ''}
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching parts ----------
+  const PART_IDS = PARTS.map(p => p.id);
+  function setPart(part, saved){
+    if (!PART_IDS.includes(part)) part = PART_IDS[0];
+    if (EMB.hidePart && state.part && part !== state.part && EMB.locked) part = state.part;
+    state.part = part;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
+    PART_IDS.forEach(id => { $('part-' + id).hidden = id !== part; });
+    const i = PART_IDS.indexOf(part), nx = PARTS[(i + 1) % PARTS.length];
+    $('next-part').hidden = PARTS.length < 2 || EMB.hidePart;
+    $('next-part').textContent = i < PARTS.length - 1 ? `Next: ${nx.short} →` : `↺ Back to ${nx.short}`;
+    if (ON_PART[part]) ON_PART[part]();
+    renderQuestions(saved); renderOffline();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
+  $('new-questions').addEventListener('click', () => renderQuestions());
+  $('next-part').addEventListener('click', () => { const i = PART_IDS.indexOf(state.part); setPart(PART_IDS[(i + 1) % PART_IDS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  // ---------- embedding in a quiz page (same message protocol as Math Blocks) ----------
+  function snapshot(){ return JSON.stringify({app: APP_ID, version: 1, config: {part: state.part}, questions: state.qs}); }
+  function assessment(){
+    const {answered, correct} = counts(), total = state.qs.length, next = state.qs.findIndex(q => q.picked == null);
+    return {complete: answered === total, matched: correct, total, next: next < 0 ? null : next + 1,
+      message: answered === total ? `${correct} of ${total} correct.` : `Answer question ${next + 1} of ${total}.`};
+  }
+  function result(){ const {answered, correct} = counts(); return answered === state.qs.length ? {part: state.part, correct, total: state.qs.length, score: correct / state.qs.length} : null; }
+  function restore(code){
+    if (code === '') return;
+    let d; try { d = JSON.parse(code); } catch (e) { throw new Error('saved work is not valid JSON'); }
+    if (!d || d.app !== APP_ID || d.version !== 1) throw new Error('saved work is for a different activity');
+    if (!Array.isArray(d.questions) || !d.questions.length || d.questions.some(q => !q || typeof q.prompt !== 'string' || !Array.isArray(q.choices) || !q.choices.includes(q.answer))) throw new Error('saved questions are incomplete');
+    const part = EMB.hidePart ? state.part : (d.config && d.config.part);
+    setPart(part, d.questions);
+  }
+  let initialized = false;
+  window.addEventListener('message', event => {
+    if (window.parent === window || event.source !== window.parent || !/^https?:\/\//.test(event.origin) || (EMB.parent && event.origin !== EMB.parent)) return;
+    const data = event.data;
+    if (data && data.type === 'LEVELUP_CODE_INIT' && typeof data.code === 'string' && !initialized){
+      try { restore(data.code); initialized = true; notice(''); event.source.postMessage({type: 'LEVELUP_CODE_INIT_ACK', ok: true}, event.origin); }
+      catch (error) { notice('Could not open saved work: ' + error.message); event.source.postMessage({type: 'LEVELUP_CODE_INIT_ACK', ok: false, error: error.message}, event.origin); }
+      return;
+    }
+    if (!data || data.type !== 'LEVELUP_CODE_REQUEST' || !Number.isSafeInteger(data.requestId)) return;
+    event.source.postMessage({type: 'LEVELUP_CODE_RESPONSE', requestId: data.requestId, code: snapshot(), config: {part: state.part}, assessment: assessment(), result: result()}, event.origin);
+  });
+
+  window.__divisibilityDetective = Object.assign({makeQuestions, state, setPart, snapshot, assessment, restore}, EXPOSE);
+  if (EMB.embed) document.body.classList.add('embed');
+  if (EMB.hideOffline) $('offline').hidden = true;
+  if (EMB.hidePart && $('tab-' + PART_IDS[0])) document.querySelector('.tabs').hidden = true;
+  if (EMB.bad.length) notice('Check these URL settings: ' + EMB.bad.join(', ') + '.');
+  INIT();
+  setPart((params.get('part') || '').toLowerCase());
+  EMB.locked = true;
+  if (window.parent !== window && EMB.parent && EMB.parent !== 'blocked') window.parent.postMessage({type: 'LEVELUP_CODE_READY', app: APP_ID, version: 1}, EMB.parent);
+})();
+</script>
+</body>
+</html>
