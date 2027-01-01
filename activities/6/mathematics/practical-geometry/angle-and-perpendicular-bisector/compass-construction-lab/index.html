@@ -267,6 +267,12 @@
     let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
     return out;
   }
+  // Four different whole-number choices (answer first): fills from the candidates, then nearby numbers.
+  function numChoices(answer, candidates){
+    const out = [answer];
+    for (const c of [...candidates, answer + 1, answer + 2, answer - 1, answer + 3, answer - 2, answer + 4]) { if (Number.isInteger(c) && c >= 0 && !out.includes(c)) out.push(c); if (out.length === 4) break; }
+    return out;
+  }
   // A "Predict first" card: the reveal button stays off until a prediction is chosen.
   function predict(box, options, right, onChoose){
     box.replaceChildren();
@@ -373,7 +379,7 @@
   ];
   function drawPerp(){
     const svg = $('perp-svg'); svg.replaceChildren();
-    const {len, pStep: s} = state, U = 44, Lp = len * U, ox = (520 - Lp) / 2, oy = 170, r = Lp * 0.7, G = perp(Lp, r), scr = p => [ox + p[0], oy - p[1]];
+    const {len, pStep: s} = state, U = Math.min(44, 260 / len), Lp = len * U, ox = (520 - Lp) / 2, oy = 170, r = Lp * 0.7, G = perp(Lp, r), scr = p => [ox + p[0], oy - p[1]];
     $('len').value = len; $('len-out').textContent = fmt1(len) + ' cm';
     svg.append(svgEl('line', {x1: ox, y1: oy, x2: ox + Lp, y2: oy, stroke: '#1f2937', 'stroke-width': 3}));
     const lab = (p, t, col, dx, dy) => svg.append(svgEl('text', {x: scr(p)[0] + dx, y: scr(p)[1] + dy, 'font-size': 16, 'font-weight': 700, fill: col}, t));
