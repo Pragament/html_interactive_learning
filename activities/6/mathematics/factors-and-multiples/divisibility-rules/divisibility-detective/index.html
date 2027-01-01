@@ -287,6 +287,12 @@
     let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
     return out;
   }
+  // Four different whole-number choices (answer first): fills from the candidates, then nearby numbers.
+  function numChoices(answer, candidates){
+    const out = [answer];
+    for (const c of [...candidates, answer + 1, answer + 2, answer - 1, answer + 3, answer - 2, answer + 4]) { if (Number.isInteger(c) && c >= 0 && !out.includes(c)) out.push(c); if (out.length === 4) break; }
+    return out;
+  }
   // A "Predict first" card: the reveal button stays off until a prediction is chosen.
   function predict(box, options, right, onChoose){
     box.replaceChildren();
@@ -389,8 +395,8 @@
   function makePredict(){
     const {base, by} = state, add = toAdd(base, by);
     $('k-q').textContent = `Find the smallest number that must be added to ${base}, so that it becomes exactly divisible by ${by}.`;
-    const opts = uniqueChoices(add, [base % by, by, add + 1, Math.max(0, add - 1), by - 1]);
-    predict($('k-choices'), opts.map(Number).sort((a, b) => a - b).map(o => [o, o]), add, ok => { setFeedback($('k-feedback'), ok ? 'Good prediction! Walk the number line to check.' : 'Let us walk the number line.', ok); $('k-reveal').disabled = false; });
+    const opts = numChoices(add, [base % by, by, by - 1]);
+    predict($('k-choices'), opts.sort((a, b) => a - b).map(o => [o, o]), add, ok => { setFeedback($('k-feedback'), ok ? 'Good prediction! Walk the number line to check.' : 'Let us walk the number line.', ok); $('k-reveal').disabled = false; });
     setFeedback($('k-feedback'), ''); $('k-reveal').disabled = true; $('k-reveal').textContent = 'Walk the number line';
   }
   function resetMake(){ state.walked = false; drawLine(); makePredict(); }
