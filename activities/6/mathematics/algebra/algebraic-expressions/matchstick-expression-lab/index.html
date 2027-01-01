@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matchstick Expression Lab — Algebraic Expressions</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-algebra-algebraic-expressions-matchstick-expression-lab",
+  "order": 440,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Algebra",
+  "subtopic": "Algebraic Expressions",
+  "title": "Matchstick Expression Lab — Algebraic Expressions",
+  "description": "Build letter and shape patterns with matchsticks for n = 1 to 8, fill the table and find the rule such as 3n or 3n + 1, then turn statements like \"y divided by 4\" into expressions with a machine that works for any value of y. Predict before each reveal, practise with checked questions, and use real sticks and expression cards with a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "part=pattern&pattern=letter-z&n=3",
+  "supported_url_parameters": {
+    "part": {
+      "type": "string",
+      "default": "pattern",
+      "values": [
+        "pattern",
+        "words"
+      ],
+      "behavior": "Opens matchstick patterns or words to expressions."
+    },
+    "pattern": {
+      "type": "string",
+      "default": "letter-z",
+      "values": [
+        "letter-l",
+        "letter-c",
+        "letter-z",
+        "letter-f",
+        "row-of-squares",
+        "row-of-triangles"
+      ],
+      "behavior": "Matchstick pattern shown first."
+    },
+    "n": {
+      "type": "integer",
+      "default": 3,
+      "min": 1,
+      "max": 8,
+      "behavior": "Number of shapes in the pattern."
+    },
+    "op": {
+      "type": "string",
+      "default": "div",
+      "values": [
+        "div",
+        "mul",
+        "add",
+        "sub",
+        "twice",
+        "rev"
+      ],
+      "behavior": "Statement used in the expression machine."
+    },
+    "k": {
+      "type": "integer",
+      "default": 4,
+      "min": 2,
+      "max": 9,
+      "behavior": "Number used in the statement."
+    },
+    "y": {
+      "type": "integer",
+      "default": 12,
+      "min": 0,
+      "max": 40,
+      "behavior": "Value of y fed into the machine."
+    },
+    "embed": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Embedded view for a quiz page: hides the header, footer and offline section."
+    },
+    "hidePart": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide the part tabs and Next button; the activity stays on the part given by part. Restored work keeps the launch part."
+    },
+    "hideOffline": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide the offline activity and worksheet section."
+    },
+    "parentOrigin": {
+      "type": "string",
+      "description": "Optional exact trusted HTTP/HTTPS parent origin without a trailing slash. Restricts parent messaging and enables a readiness notification."
+    }
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:140px}
+  .control input[type=number]{width:5.5em;font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .control output{min-width:2.5em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:.95rem}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{display:flex;justify-content:center;overflow:hidden}
+  .stage svg{width:100%;max-width:640px;height:auto;touch-action:none;user-select:none}
+  .readout{font-size:1.05rem;font-weight:700;margin:8px 0 0;min-height:1.5em;text-align:center}
+  .challenge{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  [hidden]{display:none!important}
+  body.embed header,body.embed footer{display:none}
+  body.embed .tabs{margin-top:0}
+  body.embed main{padding-top:10px}
+  .notice{margin:0 0 12px;padding:10px 12px;border:1px solid #e4c385;border-radius:10px;background:#fff4d6}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+    #print-sheet svg{max-width:100%}
+  }
+
+  .control select{font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;max-width:15em}
+  .machine{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .mbox{border:2px solid #4f46e5;border-radius:12px;padding:10px 14px;text-align:center;min-width:90px;background:#eef2ff;font-size:1.05rem}
+  .mbox.op{background:#fef3c7;border-color:#b45309}
+  .mbox.out{background:#dcfce7;border-color:#16a34a;font-size:1.3rem;font-weight:700}
+  .marrow{font-size:1.6rem;color:#6b7280}
+</style>
+</head>
+<body>
+<header>
+  <h1>Matchstick Expression Lab</h1>
+  <p>Class VI · Algebra · Algebraic Expressions — find rules for matchstick patterns and write statements as expressions.</p>
+</header>
+<main>
+  <p class="notice" id="notice" hidden></p>
+  <div class="tabs" role="tablist" aria-label="Part">
+    <button class="tab" role="tab" id="tab-pattern" data-part="pattern" aria-selected="true">1. Matchstick patterns<small>Find the rule for n shapes</small></button>
+    <button class="tab" role="tab" id="tab-words" data-part="words" aria-selected="false">2. Words to expressions<small>"y divided by 4" → y/4</small></button>
+  </div>
+  <section id="part-pattern">
+
+    <div class="card">
+      <h2>Matchstick patterns and a rule</h2>
+      <p class="muted">Make the pattern again and again. Count the sticks each time. The rule tells the number of sticks for any number of shapes n.</p>
+      <div class="controls">
+        <div class="control"><label for="pat">Pattern</label><select id="pat"></select></div>
+        <div class="control"><label for="n">n (shapes)</label><input type="range" id="n" min="1" max="8" value="3"><output id="n-out">3</output></div>
+      </div>
+      <div class="stage"><svg id="stick-svg" viewBox="0 0 640 170" aria-label="Matchstick pattern"></svg></div>
+      <table class="obs" id="stick-table"></table>
+      <p class="readout" id="stick-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="p-q"></p>
+        <div class="choices" id="p-choices"></div>
+        <p class="feedback" id="p-feedback"></p>
+        <button class="btn" id="p-reveal" disabled>Show the rule</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">A letter like n stands for any number. The rule "3n" means 3 × n: it works for every n at once.</p>
+        <p class="muted">Each Z uses 3 sticks, so n Zs use 3n sticks. A row of n squares uses 3n + 1, because the first square needs one extra stick.</p>
+      </div>
+    </div>
+  </section>
+  <section id="part-words" hidden>
+
+    <div class="card">
+      <h2>Turn words into an expression</h2>
+      <p class="muted">Pick what happens to the number y. The machine writes the expression and shows the output for any value of y.</p>
+      <div class="controls">
+        <div class="control"><label for="op">Statement</label><select id="op"></select></div>
+        <div class="control"><label for="k">Number</label><input type="range" id="k" min="2" max="9" value="4"><output id="k-out">4</output></div>
+        <div class="control"><label for="y">y =</label><input type="range" id="y" min="0" max="40" value="12"><output id="y-out">12</output></div>
+      </div>
+      <div class="machine" id="machine"></div>
+      <p class="readout" id="expr-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="e-q"></p>
+        <div class="choices" id="e-choices"></div>
+        <p class="feedback" id="e-feedback"></p>
+        <button class="btn" id="e-reveal" disabled>Run the machine</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Write the operation on the letter: "y divided by 4" is y/4, "q multiplied by 5" is 5q, "7 more than x" is x + 7.</p>
+        <p class="muted">The order matters for subtraction and division: "5 less than y" is y − 5, but "y less than 5" is 5 − y.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-part">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✏️ Use matchsticks and cards (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Based on the matchstick patterns in the NCERT Class VI Algebra chapter; questions follow the Telangana SCERT SA-II paper (April 2024). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const pick = arr => arr[randInt(0, arr.length-1)];
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const gcd = (a,b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a,b] = [b, a % b]; } return a; };
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  // Four different choices, the answer first (shuffled later).
+  function uniqueChoices(answer, others){
+    const out = [String(answer)];
+    for (const o of others){ const s = String(o); if (!out.includes(s)) out.push(s); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  // Four different whole-number choices (answer first): fills from the candidates, then nearby numbers.
+  function numChoices(answer, candidates){
+    const out = [answer];
+    for (const c of [...candidates, answer + 1, answer + 2, answer - 1, answer + 3, answer - 2, answer + 4]) { if (Number.isInteger(c) && c >= 0 && !out.includes(c)) out.push(c); if (out.length === 4) break; }
+    return out;
+  }
+  // A "Predict first" card: the reveal button stays off until a prediction is chosen.
+  function predict(box, options, right, onChoose){
+    box.replaceChildren();
+    options.forEach(([key, text]) => {
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = text; b.dataset.key = key;
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === String(right)) x.classList.add('right'); });
+        if (String(key) !== String(right)) b.classList.add('wrong');
+        onChoose(String(key) === String(right));
+      });
+      box.append(b);
+    });
+  }
+  function setFeedback(el, text, ok){ el.textContent = text; el.className = 'feedback' + (ok === true ? ' ok' : ok === false ? ' no' : ''); }
+  const params = new URLSearchParams(location.search);
+  const notice = m => { const n = document.getElementById('notice'); n.textContent = m; n.hidden = !m; };
+  // Embed options: embed, hidePart, hideOffline (true/1 or false/0) and parentOrigin.
+  const EMB = (() => {
+    const o = {embed: false, hidePart: false, hideOffline: false, parent: null, locked: false}, bad = [];
+    for (const k of ['embed', 'hidePart', 'hideOffline']){ if (!params.has(k)) continue; const v = params.get(k).toLowerCase(); if (v === 'true' || v === '1') o[k] = true; else if (v !== 'false' && v !== '0') bad.push(k); }
+    if (params.has('parentOrigin')){ try { const u = new URL(params.get('parentOrigin')); if (!/^https?:$/.test(u.protocol) || u.origin !== params.get('parentOrigin')) throw 0; o.parent = u.origin; } catch (e) { o.parent = 'blocked'; bad.push('parentOrigin (use an exact HTTP/HTTPS origin such as https://quiz.example.com)'); } }
+    if (o.embed) o.hideOffline = true;
+    o.bad = bad; return o;
+  })();
+  const intParam = (name, lo, hi, def) => { const v = parseInt(params.get(name), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+
+  const PARTS = [{"id": "pattern", "short": "matchstick patterns"}, {"id": "words", "short": "words to expressions"}];
+  const APP_ID = "6-mathematics-algebra-algebraic-expressions-matchstick-expression-lab";
+
+  // ---------- patterns (pure, testable) ----------
+  // Each pattern builds its sticks for n shapes; sticks are [x1, y1, x2, y2] in grid units.
+  function triangles(n){ const s = [[0, 2, 0.5, 0]]; for (let k = 0; k < n; k++){ const j = Math.floor(k / 2); if (k % 2 === 0) s.push([j, 2, j + 1, 2], [j + 0.5, 0, j + 1, 2]); else s.push([j + 0.5, 0, j + 1.5, 0], [j + 1, 2, j + 1.5, 0]); } return s; }
+  const PATTERNS = {
+    'Letter L': {rule: [2, 0], gap: 1.6, one: x => [[x, 0, x, 2], [x, 2, x + 1, 2]]},
+    'Letter C': {rule: [3, 0], gap: 1.6, one: x => [[x + 1, 0, x, 0], [x, 0, x, 2], [x, 2, x + 1, 2]]},
+    'Letter Z': {rule: [3, 0], gap: 1.6, one: x => [[x, 0, x + 1, 0], [x + 1, 0, x, 2], [x, 2, x + 1, 2]]},
+    'Letter F': {rule: [4, 0], gap: 1.6, one: x => [[x, 0, x, 1], [x, 1, x, 2], [x, 0, x + 1, 0], [x, 1, x + 0.8, 1]]},
+    'Row of squares': {rule: [3, 1], build: n => { const s = [[0, 0, 0, 2]]; for (let i = 0; i < n; i++) s.push([2 * i, 0, 2 * i + 2, 0], [2 * i, 2, 2 * i + 2, 2], [2 * i + 2, 0, 2 * i + 2, 2]); return s.map(a => a.map((v, k) => k % 2 === 0 ? v / 2 * 1.6 : v)); }},
+    'Row of triangles': {rule: [2, 1], build: n => triangles(n).map(a => a.map((v, k) => k % 2 === 0 ? v * 1.6 : v))}
+  };
+  function sticks(name, n){ const P = PATTERNS[name]; return P.build ? P.build(n) : Array.from({length: n}, (_, i) => P.one(i * P.gap)).flat(); }
+  const ruleText = ([a, b], v = 'n') => `${a}${v}${b ? ` + ${b}` : ''}`;
+  const ruleValue = ([a, b], n) => a * n + b;
+
+  const OPS = [
+    {id: 'div', words: (k, v) => `${v} divided by ${k}`, expr: (k, v) => `${v}/${k}`, f: (y, k) => y / k},
+    {id: 'mul', words: (k, v) => `${v} multiplied by ${k}`, expr: (k, v) => `${k}${v}`, f: (y, k) => y * k},
+    {id: 'add', words: (k, v) => `${k} more than ${v}`, expr: (k, v) => `${v} + ${k}`, f: (y, k) => y + k},
+    {id: 'sub', words: (k, v) => `${k} less than ${v}`, expr: (k, v) => `${v} − ${k}`, f: (y, k) => y - k},
+    {id: 'twice', words: (k, v) => `${k} more than twice ${v}`, expr: (k, v) => `2${v} + ${k}`, f: (y, k) => 2 * y + k},
+    {id: 'rev', words: (k, v) => `${v} subtracted from ${k * 10}`, expr: (k, v) => `${k * 10} − ${v}`, f: (y, k) => k * 10 - y}
+  ];
+  const nice = x => Number.isInteger(x) ? String(x) : (Math.round(x * 100) / 100).toString();
+  const neg = s => s.replace(/^-/, '−');
+
+  const state = {part:'pattern', pat:'Letter Z', n:intParam('n',1,8,3), ruleShown:false, op:'div', k:intParam('k',2,9,4), y:intParam('y',0,40,12), ran:false, eq:null, answered:0, correct:0};
+  const pp = (params.get('pattern') || '').toLowerCase(); for (const k in PATTERNS) if (k.toLowerCase().replace(/ /g, '-') === pp) state.pat = k;
+  if (OPS.some(o => o.id === params.get('op'))) state.op = params.get('op');
+
+  // ---------- Part 1 ----------
+  Object.keys(PATTERNS).forEach(k => $('pat').append(new Option(k, k)));
+  function drawSticks(){
+    const svg = $('stick-svg'); svg.replaceChildren();
+    const S = sticks(state.pat, state.n), xs = S.flatMap(s => [s[0], s[2]]), maxX = Math.max(...xs);
+    const u = Math.min(40, 580 / (maxX + 0.5)), ox = (640 - maxX * u) / 2, oy = 40;
+    $('pat').value = state.pat; $('n').value = state.n; $('n-out').textContent = state.n;
+    S.forEach(([x1, y1, x2, y2]) => {
+      svg.append(svgEl('line', {x1: ox + x1 * u, y1: oy + y1 * u, x2: ox + x2 * u, y2: oy + y2 * u, stroke: '#d97706', 'stroke-width': 6, 'stroke-linecap': 'round'}));
+      svg.append(svgEl('circle', {cx: ox + x2 * u, cy: oy + y2 * u, r: 4.5, fill: '#b91c1c'}));
+    });
+    const R = PATTERNS[state.pat].rule;
+    const cols = Array.from({length: 6}, (_, i) => i + 1);
+    $('stick-table').innerHTML = `<thead><tr><th>n (shapes)</th>${cols.map(c => `<th>${c}</th>`).join('')}<th>n</th></tr></thead><tbody><tr><td><b>Sticks</b></td>${cols.map(c => `<td>${c <= state.n || state.ruleShown ? ruleValue(R, c) : '?'}</td>`).join('')}<td>${state.ruleShown ? ruleText(R) : '?'}</td></tr></tbody>`;
+    $('stick-read').textContent = `${state.n} shape${state.n > 1 ? 's' : ''} → ${S.length} sticks${state.ruleShown ? ` · rule ${ruleText(R)}: ${ruleText(R).replace('n', ' × ' + state.n).replace(/^(\d) ×/, '$1 ×')} = ${S.length}` : ''}`;
+  }
+  function patternPredict(){
+    const R = PATTERNS[state.pat].rule, right = ruleText(R);
+    $('p-q').textContent = `${state.pat}: which rule gives the number of matchsticks for n shapes?`;
+    const opts = uniqueChoices(right, [ruleText([R[0] + 1, R[1]]), ruleText([R[0], R[1] + 1]), `n + ${R[0]}`, ruleText([Math.max(1, R[0] - 1), R[1]])]);
+    predict($('p-choices'), shuffle(opts).map(o => [o, o]), right, ok => { setFeedback($('p-feedback'), ok ? 'Good prediction! Show the rule to check it against the table.' : 'Let us look at the table and the rule.', ok); $('p-reveal').disabled = false; });
+    setFeedback($('p-feedback'), ''); $('p-reveal').disabled = true; $('p-reveal').textContent = 'Show the rule';
+  }
+  function resetPattern(){ state.ruleShown = false; drawSticks(); patternPredict(); }
+  $('pat').addEventListener('change', e => { state.pat = e.target.value; resetPattern(); });
+  $('n').addEventListener('input', e => { state.n = Number(e.target.value); drawSticks(); });
+  $('p-reveal').addEventListener('click', () => {
+    state.ruleShown = true; drawSticks(); const R = PATTERNS[state.pat].rule;
+    setFeedback($('p-feedback'), `Rule: ${ruleText(R)}. Check n = 5: ${ruleValue(R, 5)} sticks. For 10 shapes: ${ruleValue(R, 10)} sticks.`, true);
+    $('p-reveal').textContent = '✓ Shown'; $('p-reveal').disabled = true;
+  });
+
+  // ---------- Part 2 ----------
+  OPS.forEach(o => $('op').append(new Option(o.id === 'rev' ? 'y subtracted from 10 × number' : o.words('number', 'y'), o.id)));
+  function drawMachine(){
+    const O = OPS.find(o => o.id === state.op), {k, y, ran} = state;
+    $('op').value = state.op; $('k').value = k; $('k-out').textContent = k; $('y').value = y; $('y-out').textContent = y;
+    const out = O.f(y, k);
+    $('machine').innerHTML = `<div class="mbox in">y = <b>${y}</b></div><div class="marrow">→</div><div class="mbox op">${O.words(k, 'y')}<br><b>${ran ? O.expr(k, 'y') : '?'}</b></div><div class="marrow">→</div><div class="mbox out">${ran ? neg(nice(out)) : '?'}</div>`;
+    $('expr-read').textContent = ran ? `"${O.words(k, 'y')}" = ${O.expr(k, 'y')}. When y = ${y}: ${O.expr(k, String(y)).replace(/^(\d)(\d+)$/, '$1 × $2').replace(/^2(\d+) \+/, '2 × $1 +')} = ${neg(nice(out))}` : `Write "${O.words(k, 'y')}" as an expression.`;
+  }
+  function exprPredict(){
+    const O = OPS.find(o => o.id === state.op), k = state.k, right = O.expr(k, 'y');
+    $('e-q').textContent = `Write the algebraic expression for the statement "${O.words(k, 'y')}".`;
+    const others = OPS.filter(o => o.id !== O.id).map(o => o.expr(k, 'y'));
+    const wrongOrder = {div: `${k}/y`, sub: `${k} − y`, add: `${k}y`, mul: `y + ${k}`, twice: `2(y + ${k})`, rev: `y − ${k * 10}`}[O.id];
+    const opts = uniqueChoices(right, [wrongOrder, ...shuffle(others)]);
+    predict($('e-choices'), shuffle(opts).map(o => [o, o]), right, ok => { setFeedback($('e-feedback'), ok ? 'Good! Run the machine to check with a number.' : 'Let us run the machine and see.', ok); $('e-reveal').disabled = false; });
+    setFeedback($('e-feedback'), ''); $('e-reveal').disabled = true; $('e-reveal').textContent = 'Run the machine';
+  }
+  function resetExpr(){ state.ran = false; drawMachine(); exprPredict(); }
+  $('op').addEventListener('change', e => { state.op = e.target.value; resetExpr(); });
+  $('k').addEventListener('input', e => { state.k = Number(e.target.value); resetExpr(); });
+  $('y').addEventListener('input', e => { state.y = Number(e.target.value); drawMachine(); });
+  $('e-reveal').addEventListener('click', () => { state.ran = true; drawMachine(); const O = OPS.find(o => o.id === state.op); setFeedback($('e-feedback'), `${O.words(state.k, 'y')} → ${O.expr(state.k, 'y')}. Move the y slider: the same expression works for every y.`, true); $('e-reveal').textContent = '✓ Ran'; $('e-reveal').disabled = true; });
+
+  // ---------- question banks ----------
+  const BANK = {
+    pattern: [
+      () => { const name = pick(Object.keys(PATTERNS)), R = PATTERNS[name].rule, n = randInt(5, 12); return {prompt:`${name}: how many matchsticks are needed for ${n} shapes? (Rule ${ruleText(R)})`, answer:String(ruleValue(R, n)), choices:uniqueChoices(ruleValue(R, n), [ruleValue(R, n) + R[0], n * (R[0] + 1), R[0] + n]), explain:`${ruleText(R).replace('n', ' × ' + n)} = ${ruleValue(R, n)}.`}; },
+      () => ({prompt:'Number of matchsticks required to make the pattern of letter Z (n letters):', answer:'3n', choices:['3n','2n + 1','3n + 1','n + 3'], explain:'Each Z uses 3 sticks (top, slant, bottom), so n Zs use 3n.'}),
+      () => { const a = randInt(2, 6), n = randInt(2, 5); return {prompt:`A pattern uses ${a} sticks for each shape. Which rule fits?`, answer:`${a}n`, choices:uniqueChoices(`${a}n`, [`n + ${a}`, `${a + 1}n`, `n/${a}`]), explain:`${a} sticks for each of the n shapes: ${a} × n = ${a}n.`}; },
+      () => ({prompt:'For a row of n squares, why is the rule 3n + 1 and not 4n?', answer:'Next to each other, squares share a side', choices:['Next to each other, squares share a side','Squares have 3 sides','The last square has 5 sides','Because n is always 1'], explain:'After the first square, each new square needs only 3 sticks: the left side is shared.'})
+    ],
+    words: [
+      () => { const k = randInt(2, 9), O = pick(OPS.slice(0, 4)), v = pick(['y', 'q', 'x', 'p']); return {prompt:`Write the algebraic expression for "${O.words(k, v)}".`, answer:O.expr(k, v), choices:uniqueChoices(O.expr(k, v), OPS.filter(o => o !== O).map(o => o.expr(k, v))), explain:`"${O.words(k, v)}" is written ${O.expr(k, v)}.`}; },
+      () => { const k = randInt(2, 9), y = k * randInt(2, 9); return {prompt:`What is the value of y/${k} when y = ${y}?`, answer:String(y / k), choices:uniqueChoices(y / k, [y * k, y + k, y - k]), explain:`${y} ÷ ${k} = ${y / k}.`}; },
+      () => { const k = randInt(2, 6), x = randInt(2, 9); return {prompt:`What is the value of 2x + ${k} when x = ${x}?`, answer:String(2 * x + k), choices:uniqueChoices(2 * x + k, [2 * (x + k), 2 + x + k, x + k]), explain:`2 × ${x} + ${k} = ${2 * x} + ${k} = ${2 * x + k}.`}; },
+      () => ({prompt:'Write the expression for "q is multiplied by 5".', answer:'5q', choices:['5q','q + 5','q/5','q − 5'], explain:'q multiplied by 5 is 5 × q, written 5q.'}),
+      () => { const k = randInt(3, 9); return {prompt:`Which statement does y − ${k} show?`, answer:`${k} less than y`, choices:[`${k} less than y`, `y less than ${k}`, `${k} more than y`, `y divided by ${k}`], explain:`y − ${k} starts with y and takes ${k} away: ${k} less than y.`}; }
+    ]
+  };
+
+  const OFFLINE = {
+    pattern: {title:'Matchstick patterns', materials:'About 40 matchsticks (or ice-cream sticks, broom sticks or paper strips).',
+      steps:['Make one letter Z with matchsticks. Count the sticks.', 'Make 2, then 3, then 4 Zs side by side. Count the sticks each time.',
+        'Fill the table and look for the rule: how many more sticks for each new Z?', 'Write the rule using n for the number of Zs.', 'Repeat with a row of squares. Why is its rule different?'],
+      head:['Pattern','n = 1','n = 2','n = 3','n = 4','Rule'], rows:4},
+    words: {title:'Expression cards', materials:'Small paper cards, a pencil.',
+      steps:['Write these on cards: "y divided by 4", "q multiplied by 5", "7 more than x", "3 less than p", "5 more than twice m".',
+        'On other cards, write the expressions: y/4, 5q, x + 7, p − 3, 2m + 5.', 'Shuffle all cards and match each statement with its expression.',
+        'Choose a value for the letter and work out each expression.', 'Make two new pairs of cards for a friend.'],
+      head:['Statement','Expression','Value of the letter','Value of the expression'], rows:5}
+  };
+  const ON_PART = {pattern: resetPattern, words: resetExpr};
+  const EXPOSE = {PATTERNS, sticks, ruleValue, OPS};
+  function INIT(){}
+
+
+  // ---------- practice questions ----------
+  function makeQuestions(part){
+    return shuffle(BANK[part]).slice(0, 3).map(f => { const q = f(); q.answer = String(q.answer); q.choices = shuffle(q.choices.map(String)); return q; });
+  }
+  // saved: questions from a restored snapshot ({prompt, choices, answer, explain, picked}); otherwise a new set.
+  function renderQuestions(saved){
+    state.qs = (saved || makeQuestions(state.part)).map(q => ({prompt: String(q.prompt), choices: q.choices.map(String), answer: String(q.answer), explain: String(q.explain), picked: q.picked == null ? null : String(q.picked)}));
+    const box = $('questions'); box.replaceChildren();
+    state.qs.forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      const show = ch => {
+        choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); if (x.textContent === ch && ch !== q.answer) x.classList.add('wrong'); });
+        const ok = ch === q.answer; setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
+      };
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => { if (q.picked != null) return; q.picked = ch; show(ch); updateScore(); });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+      if (q.picked != null) show(q.picked);
+    });
+    updateScore();
+  }
+  function counts(){ const answered = state.qs.filter(q => q.picked != null).length, correct = state.qs.filter(q => q.picked === q.answer).length; return {answered, correct}; }
+  function updateScore(){ const c = counts(); state.answered = c.answered; state.correct = c.correct; $('score').textContent = c.answered ? `— ${c.correct} / ${c.answered}` : ''; }
+
+  // ---------- offline activity and worksheet ----------
+  function renderOffline(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">${O.note || 'The printed worksheet has the steps and this table.'}</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:O.rows || 5}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${O.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p><ol style="font-size:10.5pt;margin:0 0 3mm;padding-left:6mm">${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${O.print ? O.print() : ''}
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching parts ----------
+  const PART_IDS = PARTS.map(p => p.id);
+  function setPart(part, saved){
+    if (!PART_IDS.includes(part)) part = PART_IDS[0];
+    if (EMB.hidePart && state.part && part !== state.part && EMB.locked) part = state.part;
+    state.part = part;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
+    PART_IDS.forEach(id => { $('part-' + id).hidden = id !== part; });
+    const i = PART_IDS.indexOf(part), nx = PARTS[(i + 1) % PARTS.length];
+    $('next-part').hidden = PARTS.length < 2 || EMB.hidePart;
+    $('next-part').textContent = i < PARTS.length - 1 ? `Next: ${nx.short} →` : `↺ Back to ${nx.short}`;
+    if (ON_PART[part]) ON_PART[part]();
+    renderQuestions(saved); renderOffline();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
+  $('new-questions').addEventListener('click', () => renderQuestions());
+  $('next-part').addEventListener('click', () => { const i = PART_IDS.indexOf(state.part); setPart(PART_IDS[(i + 1) % PART_IDS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  // ---------- embedding in a quiz page (same message protocol as Math Blocks) ----------
+  function snapshot(){ return JSON.stringify({app: APP_ID, version: 1, config: {part: state.part}, questions: state.qs}); }
+  function assessment(){
+    const {answered, correct} = counts(), total = state.qs.length, next = state.qs.findIndex(q => q.picked == null);
+    return {complete: answered === total, matched: correct, total, next: next < 0 ? null : next + 1,
+      message: answered === total ? `${correct} of ${total} correct.` : `Answer question ${next + 1} of ${total}.`};
+  }
+  function result(){ const {answered, correct} = counts(); return answered === state.qs.length ? {part: state.part, correct, total: state.qs.length, score: correct / state.qs.length} : null; }
+  function restore(code){
+    if (code === '') return;
+    let d; try { d = JSON.parse(code); } catch (e) { throw new Error('saved work is not valid JSON'); }
+    if (!d || d.app !== APP_ID || d.version !== 1) throw new Error('saved work is for a different activity');
+    if (!Array.isArray(d.questions) || !d.questions.length || d.questions.some(q => !q || typeof q.prompt !== 'string' || !Array.isArray(q.choices) || !q.choices.includes(q.answer))) throw new Error('saved questions are incomplete');
+    const part = EMB.hidePart ? state.part : (d.config && d.config.part);
+    setPart(part, d.questions);
+  }
+  let initialized = false;
+  window.addEventListener('message', event => {
+    if (window.parent === window || event.source !== window.parent || !/^https?:\/\//.test(event.origin) || (EMB.parent && event.origin !== EMB.parent)) return;
+    const data = event.data;
+    if (data && data.type === 'LEVELUP_CODE_INIT' && typeof data.code === 'string' && !initialized){
+      try { restore(data.code); initialized = true; notice(''); event.source.postMessage({type: 'LEVELUP_CODE_INIT_ACK', ok: true}, event.origin); }
+      catch (error) { notice('Could not open saved work: ' + error.message); event.source.postMessage({type: 'LEVELUP_CODE_INIT_ACK', ok: false, error: error.message}, event.origin); }
+      return;
+    }
+    if (!data || data.type !== 'LEVELUP_CODE_REQUEST' || !Number.isSafeInteger(data.requestId)) return;
+    event.source.postMessage({type: 'LEVELUP_CODE_RESPONSE', requestId: data.requestId, code: snapshot(), config: {part: state.part}, assessment: assessment(), result: result()}, event.origin);
+  });
+
+  window.__matchstickExpressionLab = Object.assign({makeQuestions, state, setPart, snapshot, assessment, restore}, EXPOSE);
+  if (EMB.embed) document.body.classList.add('embed');
+  if (EMB.hideOffline) $('offline').hidden = true;
+  if (EMB.hidePart && $('tab-' + PART_IDS[0])) document.querySelector('.tabs').hidden = true;
+  if (EMB.bad.length) notice('Check these URL settings: ' + EMB.bad.join(', ') + '.');
+  INIT();
+  setPart((params.get('part') || '').toLowerCase());
+  EMB.locked = true;
+  if (window.parent !== window && EMB.parent && EMB.parent !== 'blocked') window.parent.postMessage({type: 'LEVELUP_CODE_READY', app: APP_ID, version: 1}, EMB.parent);
+})();
+</script>
+</body>
+</html>
