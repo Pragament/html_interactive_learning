@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tile and Fence Lab — Perimeter and Area of Rectangles</title>
+<script type="application/json" id="activity-metadata">
+{
+  "schemaVersion": 1,
+  "id": "6-mathematics-perimeter-and-area-perimeter-and-area-of-rectangles-tile-and-fence-lab",
+  "order": 477,
+  "class": "VI",
+  "subject": "Mathematics",
+  "topic": "Perimeter and Area",
+  "subtopic": "Perimeter and Area of Rectangles",
+  "title": "Tile and Fence Lab — Perimeter and Area of Rectangles",
+  "description": "Change the sides of a rectangle, square or triangle and let an ant walk around the boundary to add up the perimeter, then cover a floor with rectangular tiles row by row to find how many tiles fit, and check with area ÷ area of one tile. Predict before each reveal, practise with checked questions, and measure desks and tile a page using a printable sheet.",
+  "activityType": "exploration",
+  "status": "active",
+  "activity_url_parameters": "part=perimeter&shape=rect",
+  "supported_url_parameters": {
+    "part": {
+      "type": "string",
+      "default": "perimeter",
+      "values": [
+        "perimeter",
+        "area"
+      ],
+      "behavior": "Opens perimeter or area by tiling."
+    },
+    "shape": {
+      "type": "string",
+      "default": "rect",
+      "values": [
+        "rect",
+        "square",
+        "tri",
+        "scalene"
+      ],
+      "behavior": "Shape used for the perimeter."
+    },
+    "embed": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Embedded view for a quiz page: hides the header, footer and offline section."
+    },
+    "hidePart": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide the part tabs and Next button; the activity stays on the part given by part. Restored work keeps the launch part."
+    },
+    "hideOffline": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide the offline activity and worksheet section."
+    },
+    "parentOrigin": {
+      "type": "string",
+      "description": "Optional exact trusted HTTP/HTTPS parent origin without a trailing slash. Restricts parent messaging and enables a readiness notification."
+    }
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
+    --blue:#2563eb;--red:#e11d48;--green:#16a34a;--green-soft:#dcfce7;
+    --red-soft:#ffe4e6;--amber-soft:#fef3c7;--amber:#b45309;--accent:#4f46e5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#4f46e5,#2563eb);color:#fff;padding:18px 16px 22px}
+  header h1{margin:0;font-size:1.45rem}
+  header p{margin:4px 0 0;opacity:.92;font-size:.95rem}
+  main{max-width:980px;margin:0 auto;padding:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-30px 0 14px}
+  .tab{flex:1 1 220px;border:0;border-radius:12px;padding:10px 12px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);text-align:left}
+  .tab small{display:block;font-weight:500;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--accent);color:#fff}
+  .tab[aria-selected="true"] small{color:#e0e7ff}
+  .card{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:1.15rem}
+  .card h3{margin:0 0 8px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+  .control{display:flex;align-items:center;gap:8px;background:#f9fafb;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+  .control label{font-weight:600}
+  .control input[type=range]{width:140px}
+  .control input[type=number]{width:5.5em;font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+  .control output{min-width:2.5em;text-align:center;font-weight:700}
+  button.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;font-size:.95rem}
+  button.btn.secondary{background:#eef2ff;color:var(--accent)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .stage{display:flex;justify-content:center;overflow:hidden}
+  .stage svg{width:100%;max-width:640px;height:auto;touch-action:none;user-select:none}
+  .readout{font-size:1.05rem;font-weight:700;margin:8px 0 0;min-height:1.5em;text-align:center}
+  .challenge{border-left:5px solid var(--amber);background:var(--amber-soft)}
+  .choices{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:8px}
+  .choice{border:2px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;text-align:left;cursor:pointer;font-size:.98rem;color:var(--ink)}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice.right{border-color:var(--green);background:var(--green-soft)}
+  .choice.wrong{border-color:var(--red);background:var(--red-soft)}
+  .choice:disabled{cursor:default}
+  .feedback{margin-top:8px;font-weight:600;min-height:1.4em}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+  .q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+  .q:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .score{font-weight:700}
+  .rule{background:var(--green-soft);border-radius:10px;padding:10px 12px;font-weight:600}
+  details.offline{border:2px dashed #c7d2fe;border-radius:14px;padding:12px 14px;background:#fff}
+  details.offline summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.offline ol{padding-left:20px}
+  details.offline li{margin:4px 0}
+  table.obs{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}
+  table.obs th,table.obs td{border:1px solid #cbd5e1;padding:6px;text-align:center}
+  table.obs th{background:#eef2ff}
+  .two{display:grid;gap:14px;grid-template-columns:1fr}
+  @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
+  [hidden]{display:none!important}
+  body.embed header,body.embed footer{display:none}
+  body.embed .tabs{margin-top:0}
+  body.embed main{padding-top:10px}
+  .notice{margin:0 0 12px;padding:10px 12px;border:1px solid #e4c385;border-radius:10px;background:#fff4d6}
+  #print-sheet{display:none}
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    header,main,footer{display:none!important}
+    #print-sheet{display:block;color:#000;font-family:Arial,sans-serif}
+    #print-sheet h1{font-size:16pt;margin:0 0 4mm}
+    #print-sheet p{margin:0 0 3mm;font-size:10.5pt}
+    #print-sheet table{border-collapse:collapse;width:100%;font-size:10pt}
+    #print-sheet th,#print-sheet td{border:0.3mm solid #000;padding:2mm;height:8mm;text-align:center}
+    #print-sheet svg{max-width:100%}
+  }
+
+  .control select{font-size:1rem;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tile and Fence Lab</h1>
+  <p>Class VI · Perimeter and Area · Perimeter and Area of Rectangles — walk around shapes for the perimeter and tile floors for the area.</p>
+</header>
+<main>
+  <p class="notice" id="notice" hidden></p>
+  <div class="tabs" role="tablist" aria-label="Part">
+    <button class="tab" role="tab" id="tab-perimeter" data-part="perimeter" aria-selected="true">1. Perimeter<small>Walk around and add the sides</small></button>
+    <button class="tab" role="tab" id="tab-area" data-part="area" aria-selected="false">2. Area by tiling<small>How many tiles cover the floor?</small></button>
+  </div>
+  <section id="part-perimeter">
+
+    <div class="card">
+      <h2>Perimeter: walk around the boundary</h2>
+      <p class="muted">Choose a shape and its sides. The ant walks around the boundary once and adds up every side it walks.</p>
+      <div class="controls">
+        <div class="control"><label for="shp">Shape</label><select id="shp"><option value="rect">Rectangle</option><option value="square">Square</option><option value="tri">Equilateral triangle</option><option value="scalene">Triangle (3 sides)</option></select></div>
+        <div class="control"><label for="s1" id="s1-l">Length</label><input type="range" id="s1" min="2" max="40" value="35"><output id="s1-out">35</output></div>
+        <div class="control" id="s2-c"><label for="s2" id="s2-l">Breadth</label><input type="range" id="s2" min="2" max="40" value="24"><output id="s2-out">24</output></div>
+        <div class="control" id="s3-c"><label for="s3">Side 3</label><input type="range" id="s3" min="2" max="40" value="5"><output id="s3-out">5</output></div>
+        <button class="btn secondary" id="walk">🐜 Walk around</button>
+      </div>
+      <div class="stage"><svg id="peri-svg" viewBox="0 0 520 300" aria-label="Shape and its perimeter"></svg></div>
+      <p class="readout" id="peri-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="pe-q"></p>
+        <div class="choices" id="pe-choices"></div>
+        <p class="feedback" id="pe-feedback"></p>
+        <button class="btn" id="pe-reveal" disabled>Walk and add</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Perimeter = sum of all the sides. Rectangle: 2 × (length + breadth). Square: 4 × side. Equilateral triangle: 3 × side.</p>
+        <p class="muted">A field 35 m long and 24 m broad has perimeter 2 × (35 + 24) = 2 × 59 = 118 m.</p>
+      </div>
+    </div>
+  </section>
+  <section id="part-area" hidden>
+
+    <div class="card">
+      <h2>Area: cover the floor with tiles</h2>
+      <p class="muted">A floor is covered with rectangular tiles, without gaps or overlaps. Lay them row by row and count. Area of the floor ÷ area of one tile = number of tiles.</p>
+      <div class="controls">
+        <div class="control"><label for="fl">Floor length</label><select id="fl"><option>60</option><option>96</option><option>120</option><option selected>144</option><option>180</option></select> cm</div>
+        <div class="control"><label for="fb">Floor breadth</label><select id="fb"><option>50</option><option>60</option><option selected>100</option><option>120</option></select> cm</div>
+        <div class="control"><label for="tile">Tile</label><select id="tile"><option value="12x5" selected>12 cm × 5 cm</option><option value="10x10">10 cm × 10 cm</option><option value="6x4">6 cm × 4 cm</option><option value="20x10">20 cm × 10 cm</option></select></div>
+        <button class="btn secondary" id="lay-row">Lay one row</button>
+        <button class="btn secondary" id="clear-tiles">Clear</button>
+      </div>
+      <div class="stage"><svg id="tile-svg" viewBox="0 0 520 320" aria-label="Floor with tiles"></svg></div>
+      <p class="readout" id="tile-read"></p>
+    </div>
+    <div class="two">
+      <div class="card challenge">
+        <h3>🤔 Predict first</h3>
+        <p id="ti-q"></p>
+        <div class="choices" id="ti-choices"></div>
+        <p class="feedback" id="ti-feedback"></p>
+        <button class="btn" id="ti-reveal" disabled>Tile the whole floor</button>
+      </div>
+      <div class="card">
+        <h3>What did we find?</h3>
+        <p class="rule">Area of a rectangle = length × breadth. Area of a square = side × side. Number of tiles = area of the floor ÷ area of one tile.</p>
+        <p class="muted">Floor 144 cm × 100 cm = 14,400 cm². Tile 12 cm × 5 cm = 60 cm². Tiles needed = 14,400 ÷ 60 = 240 (12 tiles along the length, 20 rows).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>✏️ Check yourself <span class="score" id="score"></span></h3>
+    <div id="questions"></div>
+    <div class="controls"><button class="btn secondary" id="new-questions">New questions</button><button class="btn" id="next-part">Next →</button></div>
+  </section>
+
+  <details class="offline card" id="offline">
+    <summary>✏️ Measure and tile for real (offline activity)</summary>
+    <div id="offline-body"></div>
+    <div class="controls"><button class="btn" id="print-btn">🖨️ Print the worksheet</button></div>
+  </details>
+</main>
+<footer>Questions follow the Telangana SCERT Class VI SA-II papers (April 2024). Works without internet.</footer>
+<div id="print-sheet"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const randInt = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+  const pick = arr => arr[randInt(0, arr.length-1)];
+  const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+  const gcd = (a,b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a,b] = [b, a % b]; } return a; };
+  const NS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, text){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+  // Four different choices, the answer first (shuffled later).
+  function uniqueChoices(answer, others){
+    const out = [String(answer)];
+    for (const o of others){ const s = String(o); if (!out.includes(s)) out.push(s); if (out.length === 4) break; }
+    let k = 1; while (out.length < 4){ const t = `${answer} (${k++})`; if (!out.includes(t)) out.push(t); }
+    return out;
+  }
+  // Four different whole-number choices (answer first): fills from the candidates, then nearby numbers.
+  function numChoices(answer, candidates){
+    const out = [answer];
+    for (const c of [...candidates, answer + 1, answer + 2, answer - 1, answer + 3, answer - 2, answer + 4]) { if (Number.isInteger(c) && c >= 0 && !out.includes(c)) out.push(c); if (out.length === 4) break; }
+    return out;
+  }
+  // A "Predict first" card: the reveal button stays off until a prediction is chosen.
+  function predict(box, options, right, onChoose){
+    box.replaceChildren();
+    options.forEach(([key, text]) => {
+      const b = document.createElement('button'); b.className = 'choice'; b.textContent = text; b.dataset.key = key;
+      b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.dataset.key === String(right)) x.classList.add('right'); });
+        if (String(key) !== String(right)) b.classList.add('wrong');
+        onChoose(String(key) === String(right));
+      });
+      box.append(b);
+    });
+  }
+  function setFeedback(el, text, ok){ el.textContent = text; el.className = 'feedback' + (ok === true ? ' ok' : ok === false ? ' no' : ''); }
+  const params = new URLSearchParams(location.search);
+  const notice = m => { const n = document.getElementById('notice'); n.textContent = m; n.hidden = !m; };
+  // Embed options: embed, hidePart, hideOffline (true/1 or false/0) and parentOrigin.
+  const EMB = (() => {
+    const o = {embed: false, hidePart: false, hideOffline: false, parent: null, locked: false}, bad = [];
+    for (const k of ['embed', 'hidePart', 'hideOffline']){ if (!params.has(k)) continue; const v = params.get(k).toLowerCase(); if (v === 'true' || v === '1') o[k] = true; else if (v !== 'false' && v !== '0') bad.push(k); }
+    if (params.has('parentOrigin')){ try { const u = new URL(params.get('parentOrigin')); if (!/^https?:$/.test(u.protocol) || u.origin !== params.get('parentOrigin')) throw 0; o.parent = u.origin; } catch (e) { o.parent = 'blocked'; bad.push('parentOrigin (use an exact HTTP/HTTPS origin such as https://quiz.example.com)'); } }
+    if (o.embed) o.hideOffline = true;
+    o.bad = bad; return o;
+  })();
+  const intParam = (name, lo, hi, def) => { const v = parseInt(params.get(name), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
+
+  const PARTS = [{"id": "perimeter", "short": "perimeter"}, {"id": "area", "short": "area by tiling"}];
+  const APP_ID = "6-mathematics-perimeter-and-area-perimeter-and-area-of-rectangles-tile-and-fence-lab";
+
+  // ---------- helpers (pure, testable) ----------
+  function perimeter(shape, a, b, c){ return shape === 'rect' ? 2 * (a + b) : shape === 'square' ? 4 * a : shape === 'tri' ? 3 * a : a + b + c; }
+  const triangleOK = (a, b, c) => a + b > c && b + c > a && a + c > b;
+  const tilesNeeded = (L, B, l, b) => (L * B) / (l * b);
+  const fits = (L, B, l, b) => L % l === 0 && B % b === 0;
+  const indian = n => n.toLocaleString('en-IN');
+
+  const state = {part:'perimeter', shp:'rect', s1:35, s2:24, s3:5, walked:false, L:144, B:100, tile:'12x5', rows:0, answered:0, correct:0};
+  if (['rect', 'square', 'tri', 'scalene'].includes(params.get('shape'))) state.shp = params.get('shape');
+
+  // ---------- Part 1 ----------
+  function sides(){ const {shp, s1, s2, s3} = state; return shp === 'rect' ? [s1, s2, s1, s2] : shp === 'square' ? [s1, s1, s1, s1] : shp === 'tri' ? [s1, s1, s1] : [s1, s2, s3]; }
+  function verts(){
+    const {shp, s1, s2, s3} = state;
+    if (shp === 'rect' || shp === 'square'){ const a = s1, b = shp === 'square' ? s1 : s2, k = Math.min(420 / a, 220 / b); return [[0, 0], [a * k, 0], [a * k, b * k], [0, b * k]]; }
+    const a = s1, b = shp === 'tri' ? s1 : s2, c = shp === 'tri' ? s1 : s3; // side a on the base, b from the right end, c from the left end
+    const x = (c * c - b * b + a * a) / (2 * a), y = Math.sqrt(Math.max(0, c * c - x * x)), k = Math.min(420 / Math.max(a, Math.abs(x) + 1, a - x), 220 / Math.max(y, 1));
+    return [[0, y * k], [a * k, y * k], [x * k, 0]];
+  }
+  function drawPeri(){
+    const svg = $('peri-svg'); svg.replaceChildren();
+    const {shp, walked} = state, S = sides(), P = perimeter(shp, state.s1, state.s2, state.s3);
+    $('shp').value = shp; ['s1', 's2', 's3'].forEach(id => { $(id).value = state[id]; $(id + '-out').textContent = state[id]; });
+    $('s1-l').textContent = shp === 'rect' ? 'Length' : shp === 'scalene' ? 'Side 1' : 'Side'; $('s2-l').textContent = shp === 'rect' ? 'Breadth' : 'Side 2';
+    $('s2-c').hidden = shp === 'square' || shp === 'tri'; $('s3-c').hidden = shp !== 'scalene';
+    if (shp === 'scalene' && !triangleOK(state.s1, state.s2, state.s3)){ $('peri-read').textContent = `These sides cannot make a triangle: any two sides must add up to more than the third.`; svg.append(svgEl('text', {x: 260, y: 150, 'text-anchor': 'middle', 'font-size': 16, fill: '#e11d48'}, 'No triangle with these sides')); return; }
+    const V = verts(), xs = V.map(v => v[0]), ys = V.map(v => v[1]), ox = (520 - (Math.max(...xs) - Math.min(...xs))) / 2 - Math.min(...xs), oy = (280 - Math.max(...ys)) / 2 + 10;
+    const scr = v => [ox + v[0], oy + v[1]];
+    svg.append(svgEl('polygon', {points: V.map(v => scr(v).join(',')).join(' '), fill: '#dcfce7', stroke: walked ? '#16a34a' : '#1f2937', 'stroke-width': walked ? 5 : 3}));
+    V.forEach((v, i) => {
+      const w = V[(i + 1) % V.length], m = [(scr(v)[0] + scr(w)[0]) / 2, (scr(v)[1] + scr(w)[1]) / 2], cx = ox + xs.reduce((s, x) => s + x, 0) / V.length, cy = oy + ys.reduce((s, y) => s + y, 0) / V.length;
+      const dx = m[0] - cx, dy = m[1] - cy, d = Math.hypot(dx, dy) || 1;
+      svg.append(svgEl('text', {x: m[0] + dx / d * 18, y: m[1] + dy / d * 18 + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#1f2937'}, `${S[i]} m`));
+    });
+    if (walked) svg.append(svgEl('text', {x: scr(V[0])[0], y: scr(V[0])[1] + 6, 'text-anchor': 'middle', 'font-size': 22}, '🐜'));
+    $('peri-read').textContent = walked ? `Perimeter = ${S.join(' + ')} = ${P} m${shp === 'rect' ? ` = 2 × (${state.s1} + ${state.s2})` : shp === 'square' ? ` = 4 × ${state.s1}` : shp === 'tri' ? ` = 3 × ${state.s1}` : ''}` : 'Press "Walk around" to find the perimeter.';
+  }
+  function periPredict(){
+    const {shp, s1, s2, s3} = state, P = perimeter(shp, s1, s2, s3), name = {rect: `a rectangular field which is ${s1} m long and ${s2} m broad`, square: `a square of side ${s1} m`, tri: `an equilateral triangle of side ${s1} m`, scalene: `a triangle with sides ${s1} m, ${s2} m and ${s3} m`}[shp];
+    $('pe-q').textContent = `Find the perimeter of ${name}.`;
+    const wrong = shp === 'rect' ? [`${s1 + s2} m`, `${s1 * s2} m`, `${2 * s1 + s2} m`] : shp === 'square' ? [`${s1 * s1} m`, `${2 * s1} m`, `${3 * s1} m`] : shp === 'tri' ? [`${2 * s1} m`, `${4 * s1} m`, `${s1 * s1} m`] : [`${s1 + s2} m`, `${s1 * s2} m`, `${P + 2} m`];
+    predict($('pe-choices'), shuffle(uniqueChoices(`${P} m`, wrong)).map(o => [o, o]), `${P} m`, ok => { setFeedback($('pe-feedback'), ok ? 'Good prediction! Walk around to check.' : 'Let us walk around and add the sides.', ok); $('pe-reveal').disabled = false; });
+    setFeedback($('pe-feedback'), ''); $('pe-reveal').disabled = true; $('pe-reveal').textContent = 'Walk and add';
+  }
+  function resetPeri(){ state.walked = false; drawPeri(); periPredict(); }
+  $('shp').addEventListener('change', e => { state.shp = e.target.value; if (state.shp === 'scalene'){ state.s1 = 3; state.s2 = 4; state.s3 = 5; } else if (state.shp !== 'rect'){ state.s1 = 9; } else { state.s1 = 35; state.s2 = 24; } resetPeri(); });
+  ['s1', 's2', 's3'].forEach(id => $(id).addEventListener('input', e => { state[id] = Number(e.target.value); resetPeri(); }));
+  $('walk').addEventListener('click', () => { state.walked = true; drawPeri(); });
+  $('pe-reveal').addEventListener('click', () => { state.walked = true; drawPeri(); setFeedback($('pe-feedback'), $('peri-read').textContent + '.', true); $('pe-reveal').textContent = '✓ Walked'; $('pe-reveal').disabled = true; });
+
+  // ---------- Part 2 ----------
+  const tileDims = () => state.tile.split('x').map(Number);
+  function drawTiles(){
+    const svg = $('tile-svg'); svg.replaceChildren();
+    const {L, B, rows} = state, [l, b] = tileDims(), k = Math.min(430 / L, 270 / B), ox = 55 + (430 - L * k) / 2, oy = 20;
+    $('fl').value = String(L); $('fb').value = String(B); $('tile').value = state.tile;
+    const perRow = Math.floor(L / l), totalRows = Math.floor(B / b);
+    svg.append(svgEl('rect', {x: ox, y: oy, width: L * k, height: B * k, fill: '#f3f4f6', stroke: '#1f2937', 'stroke-width': 2.5}));
+    for (let r = 0; r < Math.min(rows, totalRows); r++) for (let c = 0; c < perRow; c++) svg.append(svgEl('rect', {x: ox + c * l * k, y: oy + r * b * k, width: l * k, height: b * k, fill: (r + c) % 2 ? '#fdba74' : '#fed7aa', stroke: '#9a3412', 'stroke-width': .8}));
+    svg.append(svgEl('text', {x: ox + L * k / 2, y: oy + B * k + 18, 'text-anchor': 'middle', 'font-size': 13, fill: '#1f2937'}, `${L} cm`));
+    svg.append(svgEl('text', {x: ox - 6, y: oy + B * k / 2, 'text-anchor': 'end', 'font-size': 13, fill: '#1f2937'}, `${B} cm`));
+    const laid = Math.min(rows, totalRows) * perRow;
+    $('tile-read').textContent = !fits(L, B, l, b) ? `These tiles do not fit exactly: ${L} ÷ ${l} or ${B} ÷ ${b} is not a whole number. Choose another tile or floor.`
+      : rows >= totalRows ? `${perRow} tiles in a row × ${totalRows} rows = ${perRow * totalRows} tiles. Check: ${indian(L * B)} cm² ÷ ${l * b} cm² = ${tilesNeeded(L, B, l, b)}.`
+      : `${laid} tiles laid (${Math.min(rows, totalRows)} row${rows === 1 ? '' : 's'} of ${perRow}). Keep going!`;
+    $('lay-row').disabled = rows >= totalRows || !fits(L, B, l, b);
+  }
+  function tilePredict(){
+    const {L, B} = state, [l, b] = tileDims();
+    if (!fits(L, B, l, b)){ $('ti-q').textContent = 'These tiles do not fit this floor exactly. Choose another tile or floor size.'; $('ti-choices').replaceChildren(); $('ti-reveal').disabled = true; setFeedback($('ti-feedback'), ''); return; }
+    const n = tilesNeeded(L, B, l, b);
+    $('ti-q').textContent = `How many tiles of ${l} cm × ${b} cm are needed to fit in a region ${L} cm long and ${B} cm broad?`;
+    const opts = uniqueChoices(n, [L / l + B / b, (L * B) / (l + b) | 0, 2 * n, n / 2 | 0, L / l * (B / b + 1)]);
+    predict($('ti-choices'), shuffle(opts).map(o => [o, o]), n, ok => { setFeedback($('ti-feedback'), ok ? 'Good prediction! Tile the whole floor to check.' : 'Let us tile the floor and count.', ok); $('ti-reveal').disabled = false; });
+    setFeedback($('ti-feedback'), ''); $('ti-reveal').disabled = true; $('ti-reveal').textContent = 'Tile the whole floor';
+  }
+  function resetTiles(){ state.rows = 0; drawTiles(); tilePredict(); }
+  $('fl').addEventListener('change', e => { state.L = Number(e.target.value); resetTiles(); });
+  $('fb').addEventListener('change', e => { state.B = Number(e.target.value); resetTiles(); });
+  $('tile').addEventListener('change', e => { state.tile = e.target.value; resetTiles(); });
+  $('lay-row').addEventListener('click', () => { state.rows++; drawTiles(); });
+  $('clear-tiles').addEventListener('click', () => { state.rows = 0; drawTiles(); });
+  $('ti-reveal').addEventListener('click', () => { const [, b] = tileDims(); state.rows = Math.floor(state.B / b); drawTiles(); setFeedback($('ti-feedback'), $('tile-read').textContent, true); $('ti-reveal').textContent = '✓ Tiled'; $('ti-reveal').disabled = true; });
+
+  // ---------- question banks ----------
+  const BANK = {
+    perimeter: [
+      () => { const l = randInt(12, 45), b = randInt(5, 30); return {prompt:`Find the perimeter of a rectangular field which is ${l} m long and ${b} m broad.`, answer:`${2 * (l + b)} m`, choices:uniqueChoices(`${2 * (l + b)} m`, [`${l + b} m`, `${l * b} m`, `${2 * l + b} m`]), explain:`2 × (${l} + ${b}) = 2 × ${l + b} = ${2 * (l + b)} m.`}; },
+      () => { const s = randInt(3, 15); return {prompt:`Find the perimeter of an equilateral triangle of side ${s} cm.`, answer:`${3 * s} cm`, choices:uniqueChoices(`${3 * s} cm`, [`${2 * s} cm`, `${4 * s} cm`, `${s * s} cm`]), explain:`All three sides are equal: 3 × ${s} = ${3 * s} cm.`}; },
+      () => { const p = 5 * randInt(4, 20); return {prompt:`The perimeter of a regular pentagon is ${p} m. How long is each side?`, answer:`${p / 5} m`, choices:uniqueChoices(`${p / 5} m`, [`${p / 4} m`, `${p} m`, `${p / 5 + 5} m`]), explain:`A regular pentagon has 5 equal sides: ${p} ÷ 5 = ${p / 5} m.`}; },
+      () => ({prompt:'From the figure, a square has side AB = 5 cm. What is its perimeter?', answer:'20 cm', choices:['20 cm','25 cm','15 cm','10 cm'], explain:'4 × 5 = 20 cm. (25 cm² would be its area.)'}),
+      () => { const s = randInt(20, 125), r = randInt(5, 15); return {prompt:`Fencing a square park of side ${s} m costs ₹${r} per metre. What is the total cost?`, answer:`₹${indian(4 * s * r)}`, choices:uniqueChoices(`₹${indian(4 * s * r)}`, [`₹${indian(s * r)}`, `₹${indian(s * s * r)}`, `₹${indian(2 * s * r)}`]), explain:`Perimeter = 4 × ${s} = ${4 * s} m. Cost = ${4 * s} × ${r} = ₹${indian(4 * s * r)}.`}; }
+    ],
+    area: [
+      () => { const s = randInt(5, 30); return {prompt:`Find the area of a square with side ${s} m.`, answer:`${s * s} sq. m`, choices:uniqueChoices(`${s * s} sq. m`, [`${4 * s} sq. m`, `${2 * s} sq. m`, `${s * s + s} sq. m`]), explain:`${s} × ${s} = ${s * s} square metres.`}; },
+      () => { const [l, b] = pick([[12, 5], [10, 10], [6, 4], [20, 10]]), L = l * randInt(4, 12), B = b * randInt(4, 12), n = (L * B) / (l * b); return {prompt:`How many tiles of ${l} cm × ${b} cm are needed to fit a region ${L} cm long and ${B} cm broad?`, answer:String(n), choices:uniqueChoices(n, [L / l + B / b, 2 * n, (L / l) * (B / b + 1)]), explain:`(${L} × ${B}) ÷ (${l} × ${b}) = ${indian(L * B)} ÷ ${l * b} = ${n}.`}; },
+      () => { const l = randInt(5, 20), b = randInt(3, 15); return {prompt:`What is the area of a rectangle ${l} cm long and ${b} cm broad?`, answer:`${l * b} sq. cm`, choices:uniqueChoices(`${l * b} sq. cm`, [`${2 * (l + b)} sq. cm`, `${l + b} sq. cm`, `${l * b * 2} sq. cm`]), explain:`Area = length × breadth = ${l} × ${b} = ${l * b} sq. cm.`}; },
+      () => ({prompt:'If the side of a square is doubled, its area becomes', answer:'4 times', choices:['4 times','2 times','Half','The same'], explain:'(2s) × (2s) = 4 × s × s.'}),
+      () => { const A = pick([24, 36, 48]), w = pick([3, 4, 6].filter(x => A % x === 0)); return {prompt:`A rectangle has area ${A} sq. cm and breadth ${w} cm. What is its length?`, answer:`${A / w} cm`, choices:uniqueChoices(`${A / w} cm`, [`${A - w} cm`, `${A * w} cm`, `${A / 2 - w} cm`]), explain:`Length = area ÷ breadth = ${A} ÷ ${w} = ${A / w} cm.`}; }
+    ]
+  };
+
+  const OFFLINE = {
+    perimeter: {title:'Measure perimeters', materials:'A measuring tape or a long string and a ruler.',
+      steps:['Measure the length and breadth of your desk top. Add all four sides.', 'Check with the rule 2 × (length + breadth).',
+        'Measure the sides of a triangular or square object (a set square, a tile).', 'Walk around your classroom and count steps; then measure one step to find the perimeter in metres.', 'Fill the table.'],
+      head:['Object','Sides measured','Perimeter (add sides)','Perimeter (rule)'], rows:4},
+    area: {title:'Tile a page', materials:'Paper rectangles cut from card (for example 6 cm × 4 cm), a sheet of paper 24 cm × 16 cm, a ruler.',
+      steps:['Cut 16 card tiles of 6 cm × 4 cm (or use the grid on the worksheet).', 'Lay the tiles on the 24 cm × 16 cm sheet in rows, without gaps or overlaps.',
+        'Count the tiles in one row and the number of rows. Multiply.', 'Check: area of the sheet ÷ area of one tile.', 'Try turning the tiles the other way. Does the number change?'],
+      head:['Sheet (cm × cm)','Tile (cm × cm)','Tiles in a row','Rows','Total tiles'], rows:4,
+      print: () => `<svg viewBox="0 0 240 160" width="96mm">${Array.from({length: 4}, (_, r) => Array.from({length: 4}, (_, c) => `<rect x="${c * 60}" y="${r * 40}" width="60" height="40" fill="none" stroke="#000" stroke-width="1"/>`).join('')).join('')}</svg>`}
+  };
+  const ON_PART = {perimeter: resetPeri, area: resetTiles};
+  const EXPOSE = {perimeter, tilesNeeded, fits, triangleOK};
+  function INIT(){}
+
+
+  // ---------- practice questions ----------
+  function makeQuestions(part){
+    return shuffle(BANK[part]).slice(0, 3).map(f => { const q = f(); q.answer = String(q.answer); q.choices = shuffle(q.choices.map(String)); return q; });
+  }
+  // saved: questions from a restored snapshot ({prompt, choices, answer, explain, picked}); otherwise a new set.
+  function renderQuestions(saved){
+    state.qs = (saved || makeQuestions(state.part)).map(q => ({prompt: String(q.prompt), choices: q.choices.map(String), answer: String(q.answer), explain: String(q.explain), picked: q.picked == null ? null : String(q.picked)}));
+    const box = $('questions'); box.replaceChildren();
+    state.qs.forEach((q, i) => {
+      const div = document.createElement('div'); div.className = 'q';
+      const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
+      const choices = document.createElement('div'); choices.className = 'choices';
+      const fb = document.createElement('p'); fb.className = 'feedback';
+      const show = ch => {
+        choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); if (x.textContent === ch && ch !== q.answer) x.classList.add('wrong'); });
+        const ok = ch === q.answer; setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
+      };
+      q.choices.forEach(ch => {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
+        b.addEventListener('click', () => { if (q.picked != null) return; q.picked = ch; show(ch); updateScore(); });
+        choices.append(b);
+      });
+      div.append(p, choices, fb); box.append(div);
+      if (q.picked != null) show(q.picked);
+    });
+    updateScore();
+  }
+  function counts(){ const answered = state.qs.filter(q => q.picked != null).length, correct = state.qs.filter(q => q.picked === q.answer).length; return {answered, correct}; }
+  function updateScore(){ const c = counts(); state.answered = c.answered; state.correct = c.correct; $('score').textContent = c.answered ? `— ${c.correct} / ${c.answered}` : ''; }
+
+  // ---------- offline activity and worksheet ----------
+  function renderOffline(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:3}, () => `<tr>${O.head.map(() => '<td>&nbsp;</td>').join('')}</tr>`).join('');
+    $('offline-body').innerHTML = `<p><b>You need:</b> ${O.materials}</p><ol>${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      <p><b>Observation table</b></p><table class="obs"><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p class="muted">${O.note || 'The printed worksheet has the steps and this table.'}</p>`;
+  }
+  function buildPrintSheet(){
+    const O = OFFLINE[state.part];
+    const rows = Array.from({length:O.rows || 5}, () => `<tr>${O.head.map(() => '<td></td>').join('')}</tr>`).join('');
+    $('print-sheet').innerHTML = `<h1>${O.title} — worksheet</h1><p>Name: ____________________ &nbsp; Class: ______ &nbsp; Date: __________</p>
+      <p><b>You need:</b> ${O.materials}</p><ol style="font-size:10.5pt;margin:0 0 3mm;padding-left:6mm">${O.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${O.print ? O.print() : ''}
+      <table><thead><tr>${O.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+      <p style="margin-top:4mm"><b>What I found:</b> ____________________________________________________________</p>`;
+  }
+
+  // ---------- switching parts ----------
+  const PART_IDS = PARTS.map(p => p.id);
+  function setPart(part, saved){
+    if (!PART_IDS.includes(part)) part = PART_IDS[0];
+    if (EMB.hidePart && state.part && part !== state.part && EMB.locked) part = state.part;
+    state.part = part;
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
+    PART_IDS.forEach(id => { $('part-' + id).hidden = id !== part; });
+    const i = PART_IDS.indexOf(part), nx = PARTS[(i + 1) % PARTS.length];
+    $('next-part').hidden = PARTS.length < 2 || EMB.hidePart;
+    $('next-part').textContent = i < PARTS.length - 1 ? `Next: ${nx.short} →` : `↺ Back to ${nx.short}`;
+    if (ON_PART[part]) ON_PART[part]();
+    renderQuestions(saved); renderOffline();
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
+  $('new-questions').addEventListener('click', () => renderQuestions());
+  $('next-part').addEventListener('click', () => { const i = PART_IDS.indexOf(state.part); setPart(PART_IDS[(i + 1) % PART_IDS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
+  $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  window.addEventListener('beforeprint', buildPrintSheet);
+
+  // ---------- embedding in a quiz page (same message protocol as Math Blocks) ----------
+  function snapshot(){ return JSON.stringify({app: APP_ID, version: 1, config: {part: state.part}, questions: state.qs}); }
+  function assessment(){
+    const {answered, correct} = counts(), total = state.qs.length, next = state.qs.findIndex(q => q.picked == null);
+    return {complete: answered === total, matched: correct, total, next: next < 0 ? null : next + 1,
+      message: answered === total ? `${correct} of ${total} correct.` : `Answer question ${next + 1} of ${total}.`};
+  }
+  function result(){ const {answered, correct} = counts(); return answered === state.qs.length ? {part: state.part, correct, total: state.qs.length, score: correct / state.qs.length} : null; }
+  function restore(code){
+    if (code === '') return;
+    let d; try { d = JSON.parse(code); } catch (e) { throw new Error('saved work is not valid JSON'); }
+    if (!d || d.app !== APP_ID || d.version !== 1) throw new Error('saved work is for a different activity');
+    if (!Array.isArray(d.questions) || !d.questions.length || d.questions.some(q => !q || typeof q.prompt !== 'string' || !Array.isArray(q.choices) || !q.choices.includes(q.answer))) throw new Error('saved questions are incomplete');
+    const part = EMB.hidePart ? state.part : (d.config && d.config.part);
+    setPart(part, d.questions);
+  }
+  let initialized = false;
+  window.addEventListener('message', event => {
+    if (window.parent === window || event.source !== window.parent || !/^https?:\/\//.test(event.origin) || (EMB.parent && event.origin !== EMB.parent)) return;
+    const data = event.data;
+    if (data && data.type === 'LEVELUP_CODE_INIT' && typeof data.code === 'string' && !initialized){
+      try { restore(data.code); initialized = true; notice(''); event.source.postMessage({type: 'LEVELUP_CODE_INIT_ACK', ok: true}, event.origin); }
+      catch (error) { notice('Could not open saved work: ' + error.message); event.source.postMessage({type: 'LEVELUP_CODE_INIT_ACK', ok: false, error: error.message}, event.origin); }
+      return;
+    }
+    if (!data || data.type !== 'LEVELUP_CODE_REQUEST' || !Number.isSafeInteger(data.requestId)) return;
+    event.source.postMessage({type: 'LEVELUP_CODE_RESPONSE', requestId: data.requestId, code: snapshot(), config: {part: state.part}, assessment: assessment(), result: result()}, event.origin);
+  });
+
+  window.__tileFenceLab = Object.assign({makeQuestions, state, setPart, snapshot, assessment, restore}, EXPOSE);
+  if (EMB.embed) document.body.classList.add('embed');
+  if (EMB.hideOffline) $('offline').hidden = true;
+  if (EMB.hidePart && $('tab-' + PART_IDS[0])) document.querySelector('.tabs').hidden = true;
+  if (EMB.bad.length) notice('Check these URL settings: ' + EMB.bad.join(', ') + '.');
+  INIT();
+  setPart((params.get('part') || '').toLowerCase());
+  EMB.locked = true;
+  if (window.parent !== window && EMB.parent && EMB.parent !== 'blocked') window.parent.postMessage({type: 'LEVELUP_CODE_READY', app: APP_ID, version: 1}, EMB.parent);
+})();
+</script>
+</body>
+</html>
