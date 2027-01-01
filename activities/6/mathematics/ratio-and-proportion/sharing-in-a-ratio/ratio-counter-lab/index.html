@@ -380,9 +380,14 @@
       if (shared) svg.append(svgEl('text', {x: 20 + i * w + w / 2, y: 82, 'text-anchor': 'middle', 'font-size': n > 12 ? 10 : 13, fill: '#1f2937'}, money(s.part)));
     }
     if (shared){
-      const brace = (x1, x2, col, label) => { svg.append(svgEl('path', {d: `M${x1} 118 v8 H${x2} v-8`, fill: 'none', stroke: col, 'stroke-width': 2.5})); svg.append(svgEl('text', {x: (x1 + x2) / 2, y: 150, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: col}, label)); };
-      brace(22, 18 + a * w, '#e11d48', `A: ${a} × ${money(s.part)} = ${money(s.A)}`);
-      brace(22 + a * w, 618, '#2563eb', `B: ${b} × ${money(s.part)} = ${money(s.B)}`);
+      // Each label sits under its own brace; near an edge it is anchored to that edge so it never leaves the picture.
+      const brace = (x1, x2, col, label, y) => {
+        svg.append(svgEl('path', {d: `M${x1} 118 v8 H${x2} v-8`, fill: 'none', stroke: col, 'stroke-width': 2.5}));
+        const mid = (x1 + x2) / 2, anchor = mid < 170 ? 'start' : mid > 470 ? 'end' : 'middle', x = anchor === 'start' ? 20 : anchor === 'end' ? 620 : mid;
+        svg.append(svgEl('text', {x, y, 'text-anchor': anchor, 'font-size': 15, 'font-weight': 700, fill: col}, label));
+      };
+      brace(22, 18 + a * w, '#e11d48', `A: ${a} × ${money(s.part)} = ${money(s.A)}`, 150);
+      brace(22 + a * w, 618, '#2563eb', `B: ${b} × ${money(s.part)} = ${money(s.B)}`, 176);
       $('share-read').textContent = `One part = ${money(total)} ÷ ${n} = ${money(s.part)} · A gets ${money(s.A)}, B gets ${money(s.B)} · ${money(s.A)} + ${money(s.B)} = ${money(total)}`;
     } else $('share-read').textContent = `Share ${money(total)} between A and B in the ratio ${a} : ${b}`;
   }
