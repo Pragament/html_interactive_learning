@@ -48,6 +48,49 @@
       "min": -10,
       "max": 10,
       "behavior": "Second number for integers between."
+    },
+    "embed": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Embedded view for a quiz page: hides the header, footer and offline section."
+    },
+    "hidePart": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide the part tabs and Next button; the activity stays on the part given by part. Restored work keeps the launch part."
+    },
+    "hideOffline": {
+      "type": "boolean",
+      "default": false,
+      "trueValues": [
+        "true",
+        "1"
+      ],
+      "falseValues": [
+        "false",
+        "0"
+      ],
+      "description": "Hide the offline activity and worksheet section."
+    },
+    "parentOrigin": {
+      "type": "string",
+      "description": "Optional exact trusted HTTP/HTTPS parent origin without a trailing slash. Restricts parent messaging and enables a readiness notification."
     }
   }
 }
@@ -109,6 +152,10 @@
   @media (min-width:820px){.two{grid-template-columns:1.25fr 1fr}}
   footer{text-align:center;color:var(--muted);font-size:.85rem;padding:10px 0 24px}
   [hidden]{display:none!important}
+  body.embed header,body.embed footer{display:none}
+  body.embed .tabs{margin-top:0}
+  body.embed main{padding-top:10px}
+  .notice{margin:0 0 12px;padding:10px 12px;border:1px solid #e4c385;border-radius:10px;background:#fff4d6}
   #print-sheet{display:none}
   @media print{
     @page{size:A4;margin:12mm}
@@ -131,6 +178,7 @@
   <p>Class VI · Integers · Integers on the Number Line — order integers, find successors, predecessors and integers between.</p>
 </header>
 <main>
+  <p class="notice" id="notice" hidden></p>
   <div class="tabs" role="tablist" aria-label="Part">
     <button class="tab" role="tab" id="tab-order" data-part="order" aria-selected="true">1. Order integers<small>Right is always bigger</small></button>
     <button class="tab" role="tab" id="tab-steps" data-part="steps" aria-selected="false">2. Successor, predecessor, between<small>One step right, one step left</small></button>
@@ -240,9 +288,19 @@
   }
   function setFeedback(el, text, ok){ el.textContent = text; el.className = 'feedback' + (ok === true ? ' ok' : ok === false ? ' no' : ''); }
   const params = new URLSearchParams(location.search);
+  const notice = m => { const n = document.getElementById('notice'); n.textContent = m; n.hidden = !m; };
+  // Embed options: embed, hidePart, hideOffline (true/1 or false/0) and parentOrigin.
+  const EMB = (() => {
+    const o = {embed: false, hidePart: false, hideOffline: false, parent: null, locked: false}, bad = [];
+    for (const k of ['embed', 'hidePart', 'hideOffline']){ if (!params.has(k)) continue; const v = params.get(k).toLowerCase(); if (v === 'true' || v === '1') o[k] = true; else if (v !== 'false' && v !== '0') bad.push(k); }
+    if (params.has('parentOrigin')){ try { const u = new URL(params.get('parentOrigin')); if (!/^https?:$/.test(u.protocol) || u.origin !== params.get('parentOrigin')) throw 0; o.parent = u.origin; } catch (e) { o.parent = 'blocked'; bad.push('parentOrigin (use an exact HTTP/HTTPS origin such as https://quiz.example.com)'); } }
+    if (o.embed) o.hideOffline = true;
+    o.bad = bad; return o;
+  })();
   const intParam = (name, lo, hi, def) => { const v = parseInt(params.get(name), 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : def; };
 
   const PARTS = [{"id": "order", "short": "ordering integers"}, {"id": "steps", "short": "successor and predecessor"}];
+  const APP_ID = "6-mathematics-integers-integers-on-the-number-line-number-line-explorer";
 
   // ---------- helpers (pure, testable) ----------
   const fmt = n => n < 0 ? `−${-n}` : String(n);
@@ -391,28 +449,31 @@
   function makeQuestions(part){
     return shuffle(BANK[part]).slice(0, 3).map(f => { const q = f(); q.answer = String(q.answer); q.choices = shuffle(q.choices.map(String)); return q; });
   }
-  function renderQuestions(){
-    state.answered = 0; state.correct = 0; updateScore();
+  // saved: questions from a restored snapshot ({prompt, choices, answer, explain, picked}); otherwise a new set.
+  function renderQuestions(saved){
+    state.qs = (saved || makeQuestions(state.part)).map(q => ({prompt: String(q.prompt), choices: q.choices.map(String), answer: String(q.answer), explain: String(q.explain), picked: q.picked == null ? null : String(q.picked)}));
     const box = $('questions'); box.replaceChildren();
-    makeQuestions(state.part).forEach((q, i) => {
+    state.qs.forEach((q, i) => {
       const div = document.createElement('div'); div.className = 'q';
       const p = document.createElement('p'); p.innerHTML = `<b>${i+1}.</b> `; p.append(q.prompt);
       const choices = document.createElement('div'); choices.className = 'choices';
       const fb = document.createElement('p'); fb.className = 'feedback';
+      const show = ch => {
+        choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); if (x.textContent === ch && ch !== q.answer) x.classList.add('wrong'); });
+        const ok = ch === q.answer; setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
+      };
       q.choices.forEach(ch => {
         const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch;
-        b.addEventListener('click', () => {
-          choices.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === q.answer) x.classList.add('right'); });
-          const ok = ch === q.answer; if (!ok) b.classList.add('wrong');
-          setFeedback(fb, (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.explain, ok);
-          state.answered++; if (ok) state.correct++; updateScore();
-        });
+        b.addEventListener('click', () => { if (q.picked != null) return; q.picked = ch; show(ch); updateScore(); });
         choices.append(b);
       });
       div.append(p, choices, fb); box.append(div);
+      if (q.picked != null) show(q.picked);
     });
+    updateScore();
   }
-  function updateScore(){ $('score').textContent = state.answered ? `— ${state.correct} / ${state.answered}` : ''; }
+  function counts(){ const answered = state.qs.filter(q => q.picked != null).length, correct = state.qs.filter(q => q.picked === q.answer).length; return {answered, correct}; }
+  function updateScore(){ const c = counts(); state.answered = c.answered; state.correct = c.correct; $('score').textContent = c.answered ? `— ${c.correct} / ${c.answered}` : ''; }
 
   // ---------- offline activity and worksheet ----------
   function renderOffline(){
@@ -434,26 +495,62 @@
 
   // ---------- switching parts ----------
   const PART_IDS = PARTS.map(p => p.id);
-  function setPart(part){
+  function setPart(part, saved){
     if (!PART_IDS.includes(part)) part = PART_IDS[0];
+    if (EMB.hidePart && state.part && part !== state.part && EMB.locked) part = state.part;
     state.part = part;
     document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.part === part)));
     PART_IDS.forEach(id => { $('part-' + id).hidden = id !== part; });
     const i = PART_IDS.indexOf(part), nx = PARTS[(i + 1) % PARTS.length];
-    $('next-part').hidden = PARTS.length < 2;
+    $('next-part').hidden = PARTS.length < 2 || EMB.hidePart;
     $('next-part').textContent = i < PARTS.length - 1 ? `Next: ${nx.short} →` : `↺ Back to ${nx.short}`;
     if (ON_PART[part]) ON_PART[part]();
-    renderQuestions(); renderOffline();
+    renderQuestions(saved); renderOffline();
   }
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setPart(t.dataset.part)));
-  $('new-questions').addEventListener('click', renderQuestions);
+  $('new-questions').addEventListener('click', () => renderQuestions());
   $('next-part').addEventListener('click', () => { const i = PART_IDS.indexOf(state.part); setPart(PART_IDS[(i + 1) % PART_IDS.length]); window.scrollTo({top:0, behavior:'smooth'}); });
   $('print-btn').addEventListener('click', () => { buildPrintSheet(); window.print(); });
   window.addEventListener('beforeprint', buildPrintSheet);
 
-  window.__numberLineExplorer = Object.assign({makeQuestions, state, setPart}, EXPOSE);
+  // ---------- embedding in a quiz page (same message protocol as Math Blocks) ----------
+  function snapshot(){ return JSON.stringify({app: APP_ID, version: 1, config: {part: state.part}, questions: state.qs}); }
+  function assessment(){
+    const {answered, correct} = counts(), total = state.qs.length, next = state.qs.findIndex(q => q.picked == null);
+    return {complete: answered === total, matched: correct, total, next: next < 0 ? null : next + 1,
+      message: answered === total ? `${correct} of ${total} correct.` : `Answer question ${next + 1} of ${total}.`};
+  }
+  function result(){ const {answered, correct} = counts(); return answered === state.qs.length ? {part: state.part, correct, total: state.qs.length, score: correct / state.qs.length} : null; }
+  function restore(code){
+    if (code === '') return;
+    let d; try { d = JSON.parse(code); } catch (e) { throw new Error('saved work is not valid JSON'); }
+    if (!d || d.app !== APP_ID || d.version !== 1) throw new Error('saved work is for a different activity');
+    if (!Array.isArray(d.questions) || !d.questions.length || d.questions.some(q => !q || typeof q.prompt !== 'string' || !Array.isArray(q.choices) || !q.choices.includes(q.answer))) throw new Error('saved questions are incomplete');
+    const part = EMB.hidePart ? state.part : (d.config && d.config.part);
+    setPart(part, d.questions);
+  }
+  let initialized = false;
+  window.addEventListener('message', event => {
+    if (window.parent === window || event.source !== window.parent || !/^https?:\/\//.test(event.origin) || (EMB.parent && event.origin !== EMB.parent)) return;
+    const data = event.data;
+    if (data && data.type === 'LEVELUP_CODE_INIT' && typeof data.code === 'string' && !initialized){
+      try { restore(data.code); initialized = true; notice(''); event.source.postMessage({type: 'LEVELUP_CODE_INIT_ACK', ok: true}, event.origin); }
+      catch (error) { notice('Could not open saved work: ' + error.message); event.source.postMessage({type: 'LEVELUP_CODE_INIT_ACK', ok: false, error: error.message}, event.origin); }
+      return;
+    }
+    if (!data || data.type !== 'LEVELUP_CODE_REQUEST' || !Number.isSafeInteger(data.requestId)) return;
+    event.source.postMessage({type: 'LEVELUP_CODE_RESPONSE', requestId: data.requestId, code: snapshot(), config: {part: state.part}, assessment: assessment(), result: result()}, event.origin);
+  });
+
+  window.__numberLineExplorer = Object.assign({makeQuestions, state, setPart, snapshot, assessment, restore}, EXPOSE);
+  if (EMB.embed) document.body.classList.add('embed');
+  if (EMB.hideOffline) $('offline').hidden = true;
+  if (EMB.hidePart && $('tab-' + PART_IDS[0])) document.querySelector('.tabs').hidden = true;
+  if (EMB.bad.length) notice('Check these URL settings: ' + EMB.bad.join(', ') + '.');
   INIT();
   setPart((params.get('part') || '').toLowerCase());
+  EMB.locked = true;
+  if (window.parent !== window && EMB.parent && EMB.parent !== 'blocked') window.parent.postMessage({type: 'LEVELUP_CODE_READY', app: APP_ID, version: 1}, EMB.parent);
 })();
 </script>
 </body>
