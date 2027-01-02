@@ -295,7 +295,8 @@
     const {a,b,c,revealed} = state;
     const s = clearStage(320, 420);
     const gap = revealed ? (W < 880 ? 40 : 60) : 0;
-    const cell = Math.min(30, Math.floor((W - 30 - (W < 880 ? 40 : 60)) / (b+c)));
+    // cells also shrink for many rows, so the scissors and the sum below stay inside the picture
+    const cell = Math.min(30, Math.floor((W - 30 - (W < 880 ? 40 : 60)) / (b+c)), Math.floor(220 / a));
     const total = (b+c)*cell + gap;
     const x = W/2 - total/2, y = 160 - a*cell/2;
     s.append(gridGroup(a, b, x, y, cell, () => '#3b82f6'));
@@ -324,7 +325,9 @@
   function uniqueChoices(answer, others){
     const out = [String(answer)];
     for (const o of others){ const t = String(o); if (!out.includes(t)) out.push(t); if (out.length === 4) break; }
-    let k = 1; while (out.length < 4){ const t = String(Number(answer) + k++); if (!out.includes(t)) out.push(t); }
+    // pad with nearby values, keeping any unit such as " cm" (never NaN)
+    const m = String(answer).match(/^(\d+)(.*)$/);
+    let k = 1; while (out.length < 4){ const t = m ? `${Number(m[1]) + k}${m[2]}` : `${answer} (${k})`; k++; if (!out.includes(t)) out.push(t); }
     return out;
   }
   function makeQuestions(prop, rnd){
